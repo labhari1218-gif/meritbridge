@@ -1,0 +1,14 @@
+<svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="mbGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF7F2"/>
+      <stop offset="50%" stop-color="#E8C5A5"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="36" height="36" rx="10" fill="#11100E" stroke="url(#mbGoldGrad)" stroke-width="1.3" stroke-opacity="0.65"/>
+  <path d="M10 29V11.5" stroke="#FAF7F2" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M30 29V11.5" stroke="#FAF7F2" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M10 12.5L20 22.5L30 12.5" stroke="url(#mbGoldGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 25.5C14.5 20.5 25.5 20.5 30 25.5" stroke="url(#mbGoldGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.88"/>
+</svg>
