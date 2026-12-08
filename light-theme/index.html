@@ -175,6 +175,92 @@
       filter: drop-shadow(0 0 10px rgba(245, 184, 230, 0.6));
     }
     .mb-logo-svg { transition: transform 0.3s ease, filter 0.3s ease; }
+
+    /* === MOTION, HOVER, 3D TILT & EXIT EFFECTS SYSTEM === */
+    .tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+    }
+    .tilt-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(139, 114, 232, 0.14), rgba(245, 184, 230, 0.08) 42%, transparent 72%);
+      transition: opacity 0.3s ease;
+    }
+    .tilt-card:hover::after { opacity: 1; }
+    .tilt-card.is-tilting {
+      transition: transform 0.08s linear, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .mag-btn {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      will-change: transform;
+    }
+    .mag-btn:active { transform: scale(0.96) !important; }
+
+    @keyframes shimmerSlide {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .sprint-shimmer {
+      background-image: linear-gradient(110deg, rgba(139,114,232,0.12) 0%, rgba(245,184,230,0.34) 45%, rgba(139,114,232,0.12) 90%);
+      background-size: 220% 100%;
+      animation: shimmerSlide 4.2s ease-in-out infinite;
+    }
+
+    @keyframes modalBackdropIn {
+      from { opacity: 0; backdrop-filter: blur(0px); }
+      to { opacity: 1; backdrop-filter: blur(8px); }
+    }
+    @keyframes modalBackdropOut {
+      from { opacity: 1; backdrop-filter: blur(8px); }
+      to { opacity: 0; backdrop-filter: blur(0px); }
+    }
+    @keyframes modalDialogIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.955); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes modalDialogOut {
+      from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      to { opacity: 0; transform: translateY(14px) scale(0.96); filter: blur(4px); }
+    }
+    .modal-shell.is-entering { animation: modalBackdropIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .modal-shell.is-entering > div { animation: modalDialogIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .modal-shell.is-exiting { animation: modalBackdropOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
+    .modal-shell.is-exiting > div { animation: modalDialogOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+    @keyframes stepSwapIn {
+      from { opacity: 0; transform: translateX(12px) scale(0.99); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .step-swap-in { animation: stepSwapIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes milestonePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.035); }
+      100% { transform: scale(1); }
+    }
+    .milestone-pop { animation: milestonePop 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .sprint-node {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.28s ease;
+    }
+    .sprint-node:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px -14px rgba(139, 114, 232, 0.35);
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .tilt-card:active, .apple-card:active, .sprint-node:active {
+        transform: scale(0.985);
+      }
+      .tilt-card::after { display: none; }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-[#8B72E8] selection:text-white">
@@ -260,7 +346,7 @@
   </header>
 
   <!-- PERSISTENT APPLE LIQUID-GLASS FLOATING BOTTOM SECTION DOCK (LIVE SCROLL-SPY) -->
-  <div id="apple-section-dock" class="fixed bottom-4 inset-x-0 z-40 flex justify-center px-3 pointer-events-none transition-all duration-300">
+  <div id="apple-section-dock" class="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-4 inset-x-0 z-40 flex justify-center px-2.5 sm:px-3 pointer-events-none transition-all duration-300">
     <div class="pointer-events-auto apple-glass flex items-center gap-0.5 sm:gap-1 p-1 rounded-full overflow-x-auto no-scrollbar max-w-full">
       <button type="button" data-dock-target="hero-top" onclick="jumpToSection('hero-top')" class="dock-pill spring-pill px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-[#111111] text-white">Home</button>
       <button type="button" data-dock-target="section-2" onclick="jumpToSection('section-2')" class="dock-pill spring-pill px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap text-stone-600 hover:text-[#111111]">Peers</button>
@@ -295,7 +381,7 @@
           <!-- Floating Drive Asset Right (Phone / Deal) -->
           <img id="stage-asset-right" src="data:image/webp;base64,UklGRrQyAABXRUJQVlA4WAoAAAAQAAAAIQEAowEAQUxQSMYYAAABsIft//on1ev93X5sozukTUAMlG5EBKTtbsUCOzl2dyLqset4rHMU7A7CIKU7ZPQGst7v/X79sQHbb9/Pe/4ZEROAkIoAUcvD+1z3yMtz169ft27dmlVLPn/y7iuP6XJg43QAiERQrRcB2vYZ//airbvy85PcY2lB3s5NK79+dsKwLq0yAYhItU0EOODCD9YVG0vJ0iI1M1U1Y7lakjv7nTtP690MAESqZQK0G/9xHmlWkldKI0krV8say9qu31+7ZfTB6QAg1S0Bml0ydSetNJlUkkbS9lFVzUhSV37x6JltBIBItQqZwz7aQSZVjbTKVZLc+PU9xzaMAJHqkgAt71hOlqqRtArl3pipKlm44pPxB2YBItUiQaLvO7uoaiQtRVVJ7ph5e7fagFSDBHXPmllKNZKWwqpG5s+/q2dtQKo7gsY3riXNSEt1NbJo/m1d0iDVG0G7R7fQjKRVQTWy8IeLm0KkOoNDXs6jVWly2ws9Iki1RdDhrWJqleCezJj87Zw6kGqKoO0rRbQqr8YNDx4AkeqIoNHDu2ixyLw3O6M6Kqhzy1ZaPCoLPxmUqI5kjP+LFpvU2SfVgFQzRIb+SYtRctnpCUi1QnDQNFq8cuWVTSDVCJF69xbQGCvGrY+1hVQnxqymxa3y71eOEEg1QXDgNItjFn0/vAakWiCodX8e48jIhRc3gki1YOgKWkxz21MHA+I+QZN31WKb+s2YmhD3pU/YzvgyctXt7QBxnaDn79QYM+Pu9wckAPGboN7jJRbztN+vbCEQx41dRY05M257s38GRHwmaPsuLYDU+Te1A8Rnict2BsHIvA+H1II4THD4T7R4Z3lmtNV3dATEW4KsW/Ljbi+VLPh0ZE2Iu7rMYTDMjFx6cyuIqwRZdxfSgsrclzvDWd3+pAWWJV8OTneUIOPOAmpglJw1PN1TB0+nWnBpvwwW8RJwxQ5aiJPTDof4SNDkA2qQWDilCcRJI5YFyrh1QsJHwB3FFmYa5/WDOEjQ9v8MlJklX20B8dDwpQHjzisSIg6aUBgw46xecI+g1pO0kJc+1wjingM/Dhs3n5Hmn96zw2b86QiIbyKM2Rq6wkeyIM45ZXfgjCuOc8/phaGz5Gu1Ib45ozh0ypXD4NoIZwbPLPlcFuSfjSR/7vxPh/Kv051zRvhMeYdzTi/ywH3OOa3AAw8456RdHnjQOUNWeeBu1wiO/iV4ym0XOKfjF8FL8vfuzjl4WthIU3u9rnP2/yho/LvQuG4cXCuo/3zIuPWPHSx+qR7EMxD8K2DKqZ8kdWoHCFwb4bpwKTfd8yXXjYXAO1eVMjxKmpkVP3naYnusgXhHcN6O8JA7t9KMPxxwZemiXhC4Z+jiwJAs+ePJ76hcOa7Ff/OvryUO6jGTGhBS/3zjmu4DptN2T6o1cc0zrSDwT9dfaCGZeXnv5sAZO6nvHnL23Meaw8GCTl8HRScBiOo+Ts4YcMofTzSAuKjh29RwcNVISY8wcDFnDjtj5uONEMHHTwXl646I0GQy5x0/7vvHGkPgYsEjtGBSH4hEEuNzl5xzxts3N4bAS/eFQ5l9DiJ0m73k6hNuPa4GBG66IZ/h+KGDoO2b08/uN6opIPDTORupgTCdnIZ2z30xOLNRGgR+FoxcRgskN52Hdo8+eiQACFx13OJQKH9u3/6K8xpD4GzBkEXUMDA5pe3o/gkI/DV4YSCUW05r0CyCwGEDFwTC+GNz+FzQ849AsOTJ2hCnHTadyRAod4yOBE478HtqAJTJd5vCbW2+ZjIALPymTyTw2n6fh4B/T+6cBq8Lmk0NAHPvbQ6/C5p8En/Muasx5B8N5j/eGALPNZ0ad8qlnSFwXbMAzGnovebTAtDIe/t9GndJzm3svTZfUuNu+dHea/9t3Cm3nC3w3cE/xN/28ZHzDp8ef8UPJyCu6/573Jnyw0znDVwQgM+8N2RR7CX5UwvnDV0cgMX94XnB8UtjT7l6tPNOWhN7xuyznXdLIS32iu923lNUxp3yBYG4TdB+Ki32k3zFd6dlB+Hj5n4Tqf2YBVD5Rx/Hoe88BmHBYLeJ1HpQw7D0eL/huNUMw+6JrhIBRMoRNH3bAskHXAVEEQABRDIn5DIMyvs9JTW6XnRO53rpQCToOZ8Wigf8JKh7zeJNG+e/e9H+CaDR5BLTQJinZPhGkrScGZd1bnr5Jlqsq6qWl+T9bhI0flVVTY0sWDRlPi3eWVZVk8rc8xzVeyXVymW5cUbuXjpvZZIk7Y/rm3pJkDkpb0/xzy33H9t/5HV3333XPTd3i+BlQcvvLJx8tyU8LmdspoaCnJAWyZ7dJKj7P7VgcucJiOBuwYg11FAkdUZXiL+Q8UypBVJJTtvfYYIecxgIsmDxN2dkwt+SfmeRhZGlM24ddgAcLjjiZ2oQlPl3ZsLlkrixgBZCTerf12VK5DDBUdNpIVSSW/qJwN+Cmv8qthCSxdnL39wPPus5hyEg1z0zav9G6XC4oOatBWHYcUNdgc8j7P8jQ8CSt1pCRHwmh62lxb9y89mRCFwuETotDMPiwyBwuQAdntwRhjlNnSbIGPhVEeNEzVgxxu+b+ExQd/wC0uKUpBkrgsWP13aZoPVt62lxSuas3ESqsgK2nZvuMhz52i5anDI545pxF05eQloFfHcoBN4WpI/4IkmLU+a81BNAYvAjS8h9UG6+JMNfgsTZC0mLUXLjrc0BESAx4NHVJPegasx9uBncLWh8+QparDL7mnoQABBB7UH3LSwgSVMlmf1wW7hb0PbRzbQ4JfPvrA9B+RFQp9vEz9f9XUqyeNsPlzaHw/efkkeLF3u7DSLsWSIgo+3g61/+/Jtpz53bOQveFsiRrxfS4lVn9EGEvRYBkFGvcZNGddMBcZZABn5ZSotXrhoLwb6KCMoXga8F0fAZpMUrt95QuwIASLnwtiAa+wdpMatvNYGg+ph2whzGDmf1haC6KIjGzSEtZrnhrDRBdVEkGjOXFrv6QRtUI6KR82jxy+wJNVFdlGjwb7Q45rrzMiHVAsGRX1pMc/V5mageHvhaMWPKuOq8zGpB6ykFtJimcdW5Ge4TNHw0jxbjXHNupvME6Vdso8W5ct05mc5LP2UFLd6Va87O9JzIwN9oca9ccUYNcZug8/8sgMp5gyFOE7R4oZgBMNOpnSAuE9S8IYcWxuKbvRaNXU4Lo/IBRB4THPqthZIbT4U4TFDvmRKGgWZvNfBZ4rKttEBy9Sh4XDBwNi2QLHg0S8Rfgrbv0oKxdWIt+EtQ64bcYJCliyc1h8MGL6GFk9z1dndvCZq/phZU2uyTM5yVdu4WhkWNTzeAOErQ8RdaaLecJAI/C7LuKwgN+VIT+KrXYlpolg+FwM+C2s8UW3Am1xS4eshSamCYfQY8Jaj3XKkFVvl5G2cdv4ShMX1S4Gmp+3TSAqvMPg/iKMExCxme+X1chay71cLzdUNPRej6O8swLFOzPCXpE4rKCSpLJ9dwlKD1R7TQKndMTIOfBUOyQ7T5/MhPgjqPlIbHuPF08dTB86jBUS7tCfFTNG5HkP5o7idB3edLaQH6vamn2s+m/rOBaNzGMM1r7yZB1jMltABzw4kR3NTqe2qAlPl3p0F8BBy/IkimnNbQTXLTrjAZFw92kiDrDaqFafct8LGgww+hMn7QCOKjE1bRwqz8c5CXbioMlbHgWhcJ0p6iBZuvN4R4qN3HIZvfz0e9fqUGy0omSuSfCKdm04KtfKkJxEETNGi/d0XkHtR4gBZwFp4O8U/L/4aND9WDuKfTt4H74RAHDVwVNOXmwYjcMzYvcIXXZsK9pyaDZtR3mkOck34tw6Zcfrh7Gj8TOOP209Pg3BYvBa/4mToQ37R6I3TGn/bzzkGf0MKuXDvEO13nhC/3+nSIawb8FToze7uGc47ZEjzlzy2dM3ibA5Yf55xjtztg13Xw7ZAdwTPlywJxTQ41dEl+1+6fDuXSYf90GAuv983QHFrwlVMyXDNypwu+PATimDE+WDHMNSf/7QBjyeVekTJnuED5eC2IQ0SASHCmEz4+yCEiQJ0EgLOd8Gc/fwjQYsS9449qhHNdYMw/DZEzBPWGvrW1cPfSRzt5wSZlQmJKqoYAHR5Yx7L5d5zjA+PLLWJJBGVFUk6QOfTTUlrZ0qfP8sK3neJHBAAkLQIAkVQSQYtJy2hqVPLPMWf4QPlXP0SxIhEAqXnw6JufuuOkzrXTAYikiiDR9d87qUYaiz4aXPP0XU7IO1UkNkQiAFLvoLFP/bZ6Z8nudXPevPCw+hEgkgoC1D9tVjHVaGT2Y4cAJ3qh+K7akDgQiSIAUfPOJz8xJ7uIpJHU7Ysmn3pYXUCk0gTR4Y+tJc3MWDT3qkYQDM1xgTH5SrOqJ1EkAFD/oP4Xv7Ygt5ikqpqqkizJnX//yEMiiFSOoM5J35XQyjJ3cq9MCDAkh+oB468HIapagrKtuoy68IkvtpYYSVO1PaqSTOZ+PfEIgVSCAO3u20CqGclltzQGBJ5Y36WqocaB4y6/693p21nWTNX2XtVIlky/tj0gFSWIen9QQivLnZ+MqgERlNlB88GOUyNU6ajzLZ+uT5KkmZlahaoamf/RsAgVK0CD82eQajRjzqPtAUG5XlDmTcqEVKGaJ325i9RyrXLJOafXgVSAIOr81EaakqTt+ncrCPY4eJsPjKUv1q9KtS9bQaqlKNfe0gSyT4LEmG8KqUYabfYFbSHYiy1OME5vVmUEdSdupFWwajKZTKrulXHnfU0heydAq6sWkWqkseTrY9Mg2Mt+a52gXHZIVRHUuWoztWLUuEdLJlW1POPuBxpD9kaQ3vvt3TQ1ktz84hGAYG+Pnu0E46YTBVVSUOeqTbSKJbnl+w8/+OT3ZZtZrpZnzH+gMfZSUH/8bKWa0Zicd0kD7OtB05ygzLkirUoI6l+TTatIkgWzXz6zlaDW0cPPe/Cpl36as42m5SjzHmi2BwEOf2wbzYw0Fr7fLwHZl9ZvuaH4mQxI6gla37mJVjElP950+WlDzzp5wH4om9ml32XTi1mOKXdPSoeUQWLgZ6U0MxpL59/TARDsa8vXnGDKL2pVAcHBU3ZSK6h09pvfLliavXbe+6MiEQGQfvTbeaSamSmXDy+vwcXzS6llmPxleC0I9r3Fy374uUHqCTq/U0CrYO7tj11FICJA+3vWk5pUTSofA0TQ8dlsmtGMmvOfvoCgAps+R3phWd+Ui3D4h8XUijLTpJafnIQIZQV1R0/LYdnk3HGIkDh+ahHVSFP+dm4rQFCRWXf44a+TkeKCzh+V0FIwyZdrS1QGArQd/+GCDet/f65vJtDsgmU0NRrJ5aMFggq+xA/bL4tSS3DYR8W0VFT+NgCQMhAgUeeQk8e2yoqQdtiruTQzGi1nxfUQQUWfknSCmT6bBkkhwaEfFNOYGjn/Pact9igARADUPeP7YpoZzbj71eObQ1DhJxZ5Icn3UkpwyH+KaalK7njn2ER5gAhE0jveuYa2R+6+MwFBxY/M9cN3rVNI0Ob5QloKk992hpQHCNL6fbabtpf8tqNURt8lfvizf+oI6t62i5bKyt03pUHKE9S7fi5pe6nMnYjK7PitF5SrRqeMIPOyjdSUMrVptcoTyJFTcqm6N2Z8OwGpuAOm+SHv+tSRcctpKa6c2zlKi6IoQmLo16VU2/skv2tXGW0+8IIZH00VwVHfWcor145BuU0unGO0fU3y8yaVUe95NyhfrQVJBUGzV4tZBXImn1X2/BezSSP3wUqfFlS8yG2O+LZTaiBtYg4t9Ukrn7R9VrNfeqMSI1xldIJxVo+UEAxYSKuK3KPtq6qR808XSGVcnO+HpcengqDFO2pVVMvdO00ayfyPh9YUVGKE0av9kH9ZSqRfk8uqUoEkuXvN+2e0Q+UKev3qBuPNKSA4Zh4tLlmUvfiza3q3FIhUUpef3KB8JKPSBC1eT1p8ZF/ZvlkmIILKFXT40hHvt4VUjkjmxFzGhnJXbwAiqGxB/depbvi8Y6VhwCJajOT1jdIEKSh4lOZFzuhWSYKm75oxNowbuiFCatylfsgeg6gyBLXvKKDFKD9pC0mRS7ZRvVB8TqWIJM7/ixanRVemC1Jk+BKaF2x8ZQhk8GxajCq/7oiU6T/XDcaH60AqSpA17EeLVf51qghSpcMPVCeQb7WqMEHDCcsYJ7RF1zRA6tT6rxuM/9+/ggToPHkL44SFHw1OQ8oKopdoTlQu7IGoIgQZY79M0mL1y45IYUF0bxHdsGtoRQjQcsJi0uKUy4ZFIqkD4LxsPxSM3DcRpPd7awstVllwaw0IUnrMaj+UXJ3APgrQ7JJZSRrjZd7hEKR27z+pXkhObgjZK0HiqBd2kGrxmv+vmikmaP6jF4z6StO9EqDZpb+W0uKWXx8KQYrV/swNxu/33xtBje6Tt5EaN1xxapog1Wr+h+aGTV0QlSeCOhfNKqbFrTL72npIdUHGfQV0w/auexDg8Mc30OKXq69qiiqYftkOLyhzh0IACFDvpG9LafHLJefWQlVMO20z1QuFk7IgEODwKetJi12W/jyqBqQKCLqt9EPRw7URAfXH/pykxS9LPu0pEFSJ/eb5oeSZeoJEl8nZpMYPSz7pDhFUjaY/0pyo/Lk5Wl/ye5IWwyyd2g0iqCL1XkzSDWt6jH1nK2lxnPysGwRVVJB5SwHVB8adn6wnLZb5Wy8Iqm6NK3fTvEDS4plbLhJB1RUZso3qBKNaLCuL/t0YVSlCx3V+iGdVFv3vKAiq1AHzqy2qqkZufumoCFVa0OxdpfO0oo0kkxu+uKIlqrig7qMlrlM1VnTphnk/v/PQme3TUfWyJhV7jiQ3/Tb9559++nHm3AULFy1atHDu9B++++bjZ++88ZT+h9UBAKlqEDkhz29k/pcPTTihx1FdjjjiiK59BwwcNGjQwL5HHda5U7saKF8EVT9Crx1OU7Jk1hUdslDRUSQigliM0HWd02jrHzk6AUSRVCjiNMJBP5AeY+E3J9YFBAEUNH/dPMYtz3SKIAiioOGzHuPcKxoDgkBI+vVJdzH52TFpEAQzwilFziK3Pn8oIAjJ6F3eWnJ1UwhCGmHQKlfRfh5VE4KgCg791lHK4s/6CwShafe+n5R5L3QSCILTcIqfmPNEMwjCK3Ij6SSuvbUxIgQ4wiUlLqJxyYV1IAjTidkuMi47PQOCIAt6zXIRc27JhCBUHT93kLLg6WYQBKv+yy7KmxSFC4J7HWTKabWCdmMxPTTn8KCdso7qoLUnItyCvrNpDsq5ImiHfEt1jxknCyRcGW94SPlq0PAkzUOvBAzA1Tup7jF9HEEbu4bmXeXWixD0rvOo/lkzLmSCel95aNWosGV85KHfOkFCVuPJEvpnWs2QAdH47f6x12qETUb/RfWNMveqNIRc0GGhe2z6kZCw1f/GOcodV9dC0AU1nyiia1gwuSVClz5hp2u489n2CL4M3+wZ5j3dBsGPcPAKz+hbB0Ac0PJnx/DHHhAEX1B/cgm9wkVjIoEHMm/K9wqXnJUOF4qMyXUJydUXJCAuiNBltUe4dfH8G+pC4EJB+8+NzlBVvjWoXyN4UdDoWfWDqiaTSnLzaXCkSOKaYjcoy83P3fhEC4nEDYgwapcTSO7avH7O9Kl3TRzdAK6M0GO+Fwr/d+154w6sUycjIfCloN17pAeUm/tLJChXvFHnER8Yd12WgJSFOwUXFzsh/7aaELhUMGQZ1QHKogdq+aXDZzQX8psmXgGynvaBcl4ztwgmFtAHC9o7ZuhSJ6wbKXDLQV9RXbDt0nSvADVecIEx97oExCmCy3PoAdM3shwzYBHVAUl+VccxjT93wqwOjomeKKEDlCtGwrGnbPDBtsv9IjjodxqDZ8bnAHFL5vMltPAr36/jFiA6c6sPZh7lF0HHeR4wrj3ZM/VfKmH4aMk7PZO4aJcDzPhWI4hTIDhikQ8WD0Lkl+avKR1gvCdDvAJJv7jAB0sGQLwSofsiFxjfbAlxiqD126QL/v5XHYhPIOlXJ11gXHtKAl7B0HU+MM45TtzS7iMnGD/vAHEJJLqLRh/8fVcWnIIzt9N8yFldIU7pPdsLlnO5W9pMpfpA+Xg6fCoyxQ+v1If4BE/54fks+NQRpndD/uHg1gvckvaCE5SLj3WK4MAv3fDTQW4ZtZbmhA8STolwXdK88Lb4RNDiHTrB+Ipb+i6g+oCljwtcKnJREc2Fypxr4VJBw2fohg1neqXzjzSjD9af6pMIA7NpPlSuO8UnEp2d54iTXSKofWepH9ae5JSGTyT9sOYEpzR/Vf2wcoRT2nxsflh2LMQl7T6lHxb1dUrz19QPC3s5peETpX74s4f4JPOGIj/M7wKPIMLwrX5Yd35teFRwwFQvGJOrr8jyCJB26W43kLN7QxwiOOhTKukBMy26OQGPSjRqCZUkPcB3WkIcAmScvpxumHm0U1Dj1AWlah5Urh+GyCWCxMjfSpLqgu3jAgdWUDggyBkAADB0AJ0BKiIBpAE+USiQRqOioaEgkgmwcAoJZ278bBf10M7hVeU44n/e+IfW7yVzk/O1f9F23O8xn7Lfot7wPp89AD9TutT/q//C9gD+AfzD05PYz/b79xfgJ/jn89/8f5/9wB6gH8A9Wfqj/QPxI76P6n+Rf9m8i3yT9a/H3+texj/T9OVmO+rP3v/AfuJ6vd6fAF/F/5N/lP7Z+6vnw7GLWf7h/kvUC9ifpX+a/vv7z+bz/ZehP1H/wn5hf4D7AP5L/N/77+aP9z///zh/Wv9N43n1X/Hf7D/AfAD/DP55/jP71+63+A///2m/xP+3/vf48e0f8s/u/+z/yn7vf5T/////9A/4r/Lv8f/Yf8J/5v8f////590vsB/X72Ff0q++8SxJhS93AVPs/z1t4keJeLieXF3bR+y3eEmHMSRS9OnDRgK1DcKsmnkzjwMrNwjccbDRQQn1BD6aEfH+DlK8KYGmqJQ4UdnZBvOT6gh8hcwaNZhqLsRZzOEljc5+BQjK6VsC63GNCgGvw7APjuk1wkpp5T51FLh3DN2j6g6hLBtl6bfX0bQOKGiVzf9x4+L0PqCH00br+P4Bwbu75H3bfwcKElOnOviQb8JBVjocG2S4SecyoMuNUwgWDBjIFQD2tD29wQmf9QkEPqAJuZdr0QHY06HN5DlxO49XyZw/1//aaF+88yOnDRgK3jc2XlaYqx6tXUPpD2vo5XebYdsvTpsQw4btUUE4POtcsZZWyO2Xp014Nt9i+XduSZvfmFWazjdaxusNqqSSxuohqlSAgANqCUODbKt3KhD6Zpz70nwZdozRRX9a5k4zLQ0pC88Bs5GiH00C8CrbZLzw3mOs7PZD7+FAZzdYV6QX9vYz9QkMn9sSIGq8P/Tny1UyCoP3XBXSht9BuOeruPYunoIMN9GPcgP5YovXVcNDBMy2zkjSmbeU0KA8E1wkF1MpPMUVNgvWIA1axVx22q+Td36O6FgFiL5QIji61jfPRHHlF2uCjIwmbmNkXYcCyBB5eJ+z5WmC5C61jdmk/e1pF+FBf3kzma9yZh2mt6JNa5bJbwEYRD6gNoB5mTlz5+NwksPFvzv2dUYYglDgfIQT1he8UkRsbrU1cFpiPvE29wwxBNhu0AB0SZ2vG88NsvTb68XoBX3qCPBF2YzQUH++NGoIfUAt8fpt3mLujAZ3KgSxYuqM98mtYeWFJ1XAVYbpPSfJamt+wcNGBMC3yII2Fn1A/tjOCU6TXCQAAP77LSn6i3hSxKUXhJdQ/swIQrkzSTQXWOtK+r2NRzxuEJiFDRM69eJQp0hdBYlWWzJmyaWJrRG/gYaXeYPQ8K+68mnhDkzpdL94Gi4VNofUPVYC62WHFrBr51jTQ9GqxJvAG+5e+iXN5At0HhbZcLidYfwdj66djWwGcNE3YzHNsT5NKwqwJ+774DyMS9lTDKZvGBH/zbxbrUv9y67xr8LtUOdUEytqil6E952X5o0A8tlUiYKdE9izUstR+xGU3/GkWt4HGMq6OpD4vo5eSmS9e1ELs/YpfCujGkldcUu3BQuZQp2OnDHOocOHGKXd0PWmkTpKxGzm4JfPrfxro/jzMJIg9tSytLVMCFdFc9wEibMXLqAaG0ADvoxO00AiiSYdvUt7ekGWt3kzUDgJNZaTd+3HHsd1XtzarPd0ZH1aGL0ei3SBxp7gk/O15FXPrCNo5n/Kj+fejxBabmf3vtpavhu3EWUGJVNP/zLL7sIteEJujdiOi++wt6SZ5WmpfKKCQXX2SaQyrujYdyT+lMZFOjilndXQXUyn1JUhpsezwbaG0jhH2q+MJAiCQlyOIEs6s29fMqVcEvNQpM7beT4bAWLH27UcbH7gxLdWb3IAIA2a58sG5oldOQYhLWEQJrH+ry0ftiw2GBNGasprub5XWimVhJwwvOnatSKr6gghhrh2wNShZnW0QOeDgvwAjqRhvuiwCTj6BvGC139pFOT/pZwm294w1KOfItuUNZp8c0bMkhIir46ErlGfxPeQGbur+12JrtdkrR5s1o4fEa3kpvqfs6qyH7/n8T8VaDpoYmiCKbeFyDhTIsiWAcrRC6eZ8HymMVbAqlu+TD1evCM2B9p2l5Xuwiq9P5nC+o/1F0twW5vG7HLzszZJ/ik9BLQ/wPg07LtSaqzCPslgYvPsWV0+1+rl6a59SUqlKCM8bMsaWfSPfJ0ur/1huRVkRjos6C8UQ/5114risayMf+NkCTbSJGfn+Zoa+m8nVfEpy3ASE73IwMye04Ly9E38Mgk5uCDsyJB81t1/dImvT9SRnpI59Ib/LDi5T1rEX4gUi/IP9iNM0W1hB9W23ZGxVVBABg63wx0BY5njYjcFX3ds6rRhJU++UDO0VjTUIhnbAuWw7a5YMhCYS2X/SS1gmTTFauOzxHqf/7TzFtKVkkJyF0lNiJkQDUMLqBIj605yLM+z+vFYjAJNhGqNGfYBGaPTtiVAQBlthFXcowqhKnM6RDE2P7sUhYEjduwYJIFZGhSvcEBzBj/4Nba5N/cIDeM3NyCZjOU5at1Ww19NPLVuvASRdIEhjQjn2+imV12FVFSjTGjNtxJsA6HF3RVidRf6ukfUmlJXzxYSH8QKWxbN8pL5BZb854QPv653xFgd7OI/ez+ETIYgJVWcu/XY52b56fh6whVRevezLx3K4dvVC+yA4MDmfkdBCwaSQxvz+DWVyXs32EhnANGoaR5SSXzpAiGmshXCq4KcIi4RKlOenhLiO0J4RQqbhSqCXKHAwoPHlD6be+ydFORxuTABdf8FHj9ubK6xSkIZH/iA3+Dj/huvsNSbRN+RN253RLclv71I+b2XsYj273BObX3G9mA2sKc4eDvB01knwwfxq67vaUBPVqF3zVPCPPLVlh5dnD9tTXC1n9iU9xPt48XG1DHRdyleAoiBRjuqBiP+sB15EBF1xX3OqzSTGf+XBh5+eWKZxfUIH27Vhb3/4sHF6Z9NeHwwgnvC4MbD0JNs0Fc0uXAgfwFk7daIVysWClQ9J3/S3VlYWJKrS0cUuHwfgUH+aGDVpGCzhtcll95LDovDKt+4OjYsWhLlB52wJIjcQmEkzcmw17Z9u28EER5ofmDqeoEBaADivFdNqgY1J6t8NZVx3DbaJRpQgdwq/eEJ7LqIUhcnGlo+18BvMh2izcuSyPCahMQRe34jGwfqZgMH1Qsm4ie9QAjzz8togEpfT0xVcUFk+Fa9+gVFIpbIu9mi70mgncEzSPC3rNaZTm0vMfmgBi83OFQkDLKcJcMNholaI8mgkaZ6mIXZqZpi8K0VmqDopQBnvsHkpQp1g8iXXvAa+snBUcnkHCHwgWBuJ6/uiIe04/JxASWpKpMQt+S9sFm7hqaY8KYuS2D7ty5XirJQ78Tj++JXyISvH8t6BdZrn/xwSgAZvKmcbLD/qdkp07KviZ8Z9030pIg4XFeyXsWNQ7oNLR99l6qHgtZLAgUnk8sWbDqT395VyEGNwSTsg2oshYbzvJ3liDx4Hj6PbroP03EJ74gYoyf5lJUf5uN3E22ZyYHtDDJPfLLnnihASVcP/CfkgJpfJnmgMl5ylzENYZa6hRD1pqwoye9bxf2qdwJbeiLln8rUM4x2MYmamdc+Y17d/ujiY6dFKhbDpUII7YplDVh+sYHta314LdmhAtJDL0Q6Ux+O+VnKzK5yXA1nGLVHcWVApeib2qa87gGk0D7BFzWnkaQvbq7FdF+g4w8cjS8NkvqOwfiXUubUM1/OQmehZX0TD9XkO4FPghHE3amr2/kHGJLJxM2/UMOpeE5gZQ196doroAGzeHOAs3bS5mlPnT+Ux3fTv2iffKPg9Nz7CQiJGX/oMPWEU0Fh2w3dnlVdLle94xm671+hFlZr8XZgPG+q6K0Rv0cvIIKQfTyB03/EN8GmJ6g7zacI5nlxa1y22w9EzMMXn+MO5agxVdJJpd7LqHcPlnrow9KHnCFB6vgHJb+TRBNjgkPNFyWedAyGS/Eqiexm4IOzoB5Cc564CNSRLFMJyvAI/e/ILhoBOZXsAWGqp9Rkd2LpugzLYAOqnOd4HtqR80J5S/92e5yr6a4RU1iZmMG9CwPv/bXP6gYjcr/gWpiN7fih9yiGtf+6n91FFBu6WdxIsqizgiVKL3VnHR4NATZol+NeARhEW3MP/RRR8JDjqknjjBe5xlBjw0SAukEpQbIW4gCE2+6jAkEQf6eYDdcAcnpkAk4iEzI3ZYRdDvoFYeUSkdeXhw86efcivMS8px8LwnR7tKuDmWgE8vTlLj98A/t1VRdKLo0JGdJp/S/SdP8qcypRBcLUhAU81LW7NenJy/OJ+REx9hAH735a0jTYGnGgM5xkCqkv4ESoDcJXvEyyQWLVbkEn2mAlbMnjdCc5e8OhmxMnwDS2D2qGcveTr0v5EdgDOiduKI6CvgZsBmonjPbTMK3Zgl5104CX81jEHBsFzo0IAEmC47RGZMyGDLGiQRrEsbfgpBuhKpU0eGRlHe3CH/qpIgD3JVveb+haj12oAZiKYG9Z0ly5UsjmvrBywBz4QPUfKrvvsa3w7Kucw2o3eW4yL0/Dt0WPShpDnWw99QQ+Q6/U9wAE1EjM5Vd1sonRFiq/7bbbywBKcqg+WysMqLix5huYFVD0nsV4ygknPP3dmBgSnjktKa2BImI36wI88nfOAq/9xaNNpBQGG57hAjHr+0NTjw6XGK/lV+ptBDlS59ZXYGOBCGj1iBeKt5ane2UqvJYh/LPDKn7Z00PT+ueqR0ysUk/CNBoF/4LvPVWiJl7IYtgXzbJ+4zn2fEbdHQ+veKGSMeAFMx5Mb8cLw7x4An5o9/74/w7x4An5o8wqsGDm7w+DByVwmKaW6rUulfRLNsTEJNo4YsncV4QEdBZkbZNpT25PavSgRs8/F0pZH31ah6tqROS4NYqPebp2YUQvbg45dZBUxM37yXZ9H+UQsbXgRTwXbjC5tzVuznsACvGcBBF8kRRgrRKyoJsMtCj9Rr7/2woaWOmUW54ddDzYjnXR/qnmgHDQp/gZIVszEXj5PyuKk+S/9EkcDCuO9c6eqMQq3zj/YbhGIo1rcqbZuUUVbCVkhXzX+q+FkILIKAHDvvGvyKdITtlFO3J5D6Qc1TCu7ccd7HOaa+3yHvr+1qRDCetMg4CxIAvP34pTaF6aVxKaRmv7L9DLB1SXH3R+nyoFq25o7+YYAUn9XMYcztB6GFV+i6d+WojAmYvlP4Gy+M+PImV/RZ92zLwG6Nw4OfpRZ/8ITLgEpxAMp/GVp7yRC38ZvbLDoGZuqKxAiPn/5TL270WbfEK0BXLAh+rbYF/bJ49gRNuNpuD1WX++WTCpytj3IvGqMCVlzUAphjtE+VjIoZzUiliO5wtLl2eYfX1mur5eD9Ob48TIG5NxMRk0FKwznXNG66rpc2xFNH2TWi83oSz2lYAUpC6VnRGUvZpqmSaYM2/fhPOp266xidU0pgB5mK3TWWT30AXOhM8wh5WlCC8HBM/sATHyCuezmnfsWQJA5rs5ZAr5EI9aVKXve3TAMrZLrmsizFIABwpOWCSGS8liyFNzdKoZOvq/7nJDa4p9R0/tv/4J+cHmJjlOe/iePOsUY9himMd+AByRK+O+Z/GwN7Tv9hmJjZaasIu+MvquTRfC7svEHeyPszxqI+2ce9BVi8yO/NNanBrbv3BuuoEZmI4MtDVx2aU37pJFxlVfY8iUUEjRrgt92fMTx8UuWTLSLiuxfjlndh0paF6d1xhEM+VSNGEVRWnmrHO9I0YwNQarr/A6sN+xU+LNSc+uuxOGjo5Rc5Hm18SwbbWNfdiynsaoa/sXbS3aO7v0oGvHgWKTIyMMA64SGDYFTGgrKc82KveXDQJ8EYNKBiTPFSCLXOluvKqL+PZwqud/96TrjhmxIv1sRTNPNBotMo4D+IFNvaHnvgRdpHrza/AKO5Xk859z594dqQ4CLmvam4u3Ny2G5JmGi9Z8C1VjEa5fn3QCjrrZFea9W8qi5VAi/qFuMAk0YbS+3+lZ8xC4rPH3HKUlL9qJH0K6UX98DXEXkk1Q4GTKSMukWv8U/Zo4EDF8AkjuDGf9udp37WXgGD91C+WInDppyUUh6WKbWsUdoS+QlYiVm76nE8FbWfFS1rlfzJGGAI3IXXbk7TZq2GPusRyUmU36aAGydgd1ezprY3zKe5uW2ihj3URL0LrA4g1kMZY80eYjovaYVffHYKruUeUyhEtmIYugrsbP3Hd4uSuQILb7njCkSiNDj+T8VlI0+/hKIWmfocAs54fm6B6NsbbuNRDlhGT8QbTBAXHtfYzK+nBUpTbdja5LmFgrj5wVly7XZSo1P0WlgvtC8GMBHx27WFjZo/RtkJbUSmarV95txB7kbCkKFyhQILrUDFm5bOy/CDQT4oBaLBRktirMlJ80xljfYi5B9tUf6rjWliO/6+8mq8tGGl7eIjIiI5UnAd+RHVjsv4yslzCjedJyzikWjYJ+KHq0/F3aMPnJa7kpITasj3Zye2us6tCwtYe03HI3RJxVJJ+Cpwul9fXx6NSDYfBzTQQfog2bM+aXmsKIiSa9KEMQgbZw2IbdgeFUXJ0COb9Jq2M5ImHFhAPK/XHGtvybd35VNP5yKqggxXse/sFefRxHN+CNASyW+A1ENW1Rk3IF1R/8hF61Ck/BDNR7UYXm5162nWhiPMg0jg1dD7HkUipryJzN943Llw0SdoW0ACgER+ZLN901mpZBf7RZBkvTDlU2LYAwCVvvWGgE2yW6ZndfP839tQ3iOSNhbrlVFG2/H1b/fdkfFcTeYikfnXkONGB4YFxJ2OsZH3kHquSH+EXoYD/z0f+gdz4ww5fm0s7laqbSfN59qQoRjPRnmjzQ/VJ9v+FbBbpxSBIwzkzMYKnW4EYoJaEHtMTATP8zVRlK35M7/LRLO8aPvKCsCkW0oMA0P0v2r4INJJF196Bki0N8jpIZf5EkfjRr9JtL8liqHXU+7npGNeNz6/N0FXborE2RkKR4c8+YUCgNYNK5O58LzNLeACdF02A1y/J3aII5VOWXs+kbPsXogfqOeem8BErLYpAJ+Xgi1/nwepGT1SxMuMOmA1/iZhsivNkj5WX+xUyTaGF9EiK5HQ+0WIEgrSDI6O6l85bYYq3vQkEWNSYfcsd+v0do+K7mKc4F8ZFLxQ9NwK4cd78wmY5DBNDRAqbygYJahgyjn/rfUzpnqNQywfRO5E+f1HcFpFM3We/J7RJWW/N6h3mp0tgYHkJYCjfls2z95x3cC9EVJSJTl6EosnQ5QHSKj0/cuXPHscp7NyWtHzxqvmrrTeUcMBu9Qavp/lh0OceNcP9zYPtOD+lWL5u+1ldEnsg0jqdoqkUl70xjnIFx4KV2vorcK6e9RyUSZnuFF4vM0lkSa2NevOXHCAvG2veZFq2OLPGgTPHuud+/Q1W4iJKmoBKkZc+ZFs29U1Cm+ogDxvNbp0OtzcoOdpat7xnUj/s++Cp4Hq6oCyCwa7PKGV9tFkB1zk+m8ywTMC+8Z4IT5bpGmQjhT6OUFOqRUM2A8GTqQCAxx5yHmniKH0oipMUYYREno74xGRciYK23B6hm/2Bk3hZeTFAjpslHwC6CPMn1TLMOLkqmBIRwts2zW/oAnUpptOkC1Jas/5JFyMQBa/EuABqyUCLm4vzYjvGxtu1Ok07vCnd69uIx+aCMSQm9EpWQ6p2bkMYsIKNLwMGBQnrHVY3LOplUDUsZS32FJTXstx03E0d0Pim4yhApOy18lBFZ/rh/FqAMzP0v8XiB2QTk87CSwAqS1WyRei3xT9C8gJyw0dvwfO0MqpT4jyOFG4MAnB1mCH8a74lsN2+MUJGWvjSRZzALFT7CnTUWfBWnrD+NVGKmzfALFLTptb6HyuD/0PxN2L89dwPpqhq9ORBuSc5ClTMXY9xJzPBHT3rdCvN9tgNm8uv3Y/1ZYQbwp06d5Ph1X6ycfua9MgMKh9w+D6s3/Ma6LW3ulymNzC0+R2JZ7LYXHx+hVRfbnyV1EYroGjhaZkpU8SSSVHyWVFWu/b+YOg0LFTc9nUpkQqj/ogqXJUShoYRtXeq+YWYkWWjHanCKsDrK04PeEb38anlfcBhXuFAui/TZuhAfOckVeo0/StN/imU2opWvHZIxlGo+AcF6F7QHLic6DoKcv8Fm9EhzhDa7/FYxEjsQjUWa0B7pfDhqPONo+1EGYhlSOrF3Jh3Qix9GDsobQ1bvppLh0wnLuogrTPJRd7Ti/GFAxWLoE0Nl/TYcDGQQiMA8uHt4hYhVCA5oJWdyOoclazEDX28BnmZYq+PLk87XORvDemGdb1k2t4WaZoCBlSR5bFIjFO4b6KLA1XRT+n4MVKrRL6iGBbfNvn8WhqD8VDt2Apkk7nDEAbKvmwTkLwyX+CWPcsWPy8m1P7JPI45kfSdVI9OZTa4YkgQ6ZK6fR2Hb6EqPNKOzvC5Rk9DPVdxq+9HdxVh/slqsqgE+1wt8BwOenBjR7Bx9L0LApKTJULQ5pAZefMWwe18zSmoPNWluC3l5WXp+1EpKISYvYFrncYgd6CtIQ8A6I5y/T2PxRHZfwirvF9a7hPUTImxdyIs8t5VtRWbFwOqQeWfBnRgTbJm3MonhfpKNlSxVN/Z5y4a/V5vIa3ZnJ4JeOR5Acab3LLh+2g5xs6mpAPbaNFavInGe1YB0UXDwSQMX3X242rOpgis51ChUg6Mp5Ja4zKFbaos9XYeNAsjU6lt2t/vGA9kLSGC1achFEuZwElZCTnYYANpdUQip0AbH2Q6y9i9lI3nxT8y1f5M/gAAAAA==" alt="1-on-1 Call" class="drive-cutout hidden md:block absolute -right-8 lg:-right-14 -top-4 w-24 lg:w-28 h-auto object-contain pointer-events-none select-none" />
 
-          <h1 id="hero-headline" class="font-chunky text-[2rem] sm:text-6xl md:text-[72px] font-black tracking-tight leading-[1.08] text-[#111111]">
+          <h1 id="hero-headline" class="font-chunky text-[2.1rem] sm:text-6xl md:text-[72px] font-black tracking-tight leading-[1.08] text-[#111111]">
             <span class="block">Talk to Peers</span>
             <span class="block text-[#8B72E8]">Who Cracked It —</span>
             <span class="inline-block mt-2 px-4 sm:px-8 py-1.5 sm:py-2 rounded-2xl sm:rounded-[26px] bg-[#111111] text-white whitespace-nowrap shadow-[0_18px_40px_rgba(17,17,17,0.18)]">
@@ -308,12 +394,12 @@
           </p>
 
           <!-- Template-Matched Clean Dual Action Pills (Single Search Engine Now Lives in Section 2!) -->
-          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <button type="button" onclick="jumpToSection('section-3')" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-stone-300/90 hover:border-[#111111] text-xs sm:text-sm font-semibold text-[#111111] shadow-sm transition">
+          <div class="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 max-w-xs sm:max-w-none mx-auto">
+            <button type="button" onclick="jumpToSection('section-3')" class="mag-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white border border-stone-300/90 hover:border-[#111111] text-xs sm:text-sm font-semibold text-[#111111] shadow-sm transition">
               <span>Play Guide</span>
               <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
             </button>
-            <button type="button" onclick="focusHeroSearch()" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#8B72E8] hover:bg-[#7458E0] text-white text-xs sm:text-sm font-semibold shadow-[0_12px_28px_-8px_rgba(139,114,232,0.55)] transition">
+            <button type="button" onclick="focusHeroSearch()" class="mag-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#8B72E8] hover:bg-[#7458E0] text-white text-xs sm:text-sm font-semibold shadow-[0_12px_28px_-8px_rgba(139,114,232,0.55)] transition">
               <span>Explore Mentors</span>
               <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
             </button>
@@ -495,18 +581,27 @@
           </div>
         </div>
 
-        <!-- SECTION 3B: INTERACTIVE STUDENT JOURNEY CURVE (DAY 1 → WEEK 2 REAL OUTCOMES) -->
+        <!-- SECTION 3B: INTERACTIVE STUDENT JOURNEY CURVE (STEP 01 → STEP 05 REAL OUTCOMES) -->
         <div id="clarity-curve-section" class="scroll-mt-24 rounded-[28px] sm:rounded-[36px] bg-white border border-stone-200/90 shadow-[0_18px_50px_-24px_rgba(17,17,17,0.08)] overflow-hidden">
-          <div class="px-6 sm:px-10 pt-8 sm:pt-10 pb-6 border-b border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="px-6 sm:px-10 pt-8 sm:pt-10 pb-6 border-b border-stone-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div>
-              <h2 class="text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#1E2433] leading-[1.12]">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full sprint-shimmer border border-[#8B72E8]/25 text-[10px] font-mono uppercase tracking-[0.16em] text-[#635BFF] font-semibold mb-3">
+                <span>✦ Optional Mentor-Guided Goal Sprints</span>
+              </span>
+              <h2 id="curve-section-heading" class="text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#1E2433] leading-[1.12]">
                 From First Call to Offer<br/>
                 <span class="text-stone-400">Your Journey on MeritBridge</span>
               </h2>
             </div>
-            <button type="button" onclick="focusHeroSearch()" class="px-5 py-2.5 rounded-lg bg-[#635BFF] hover:bg-[#5248E5] text-white text-xs sm:text-sm font-semibold shadow-sm transition w-fit">
-              Start your journey →
-            </button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="inline-flex items-center p-1 rounded-full bg-[#F5F4F1] border border-stone-200/90">
+                <button type="button" id="curve-track-interview" onclick="setClarityTrack('phase1')" class="spring-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#111111] text-white shadow-sm">Interview Sprint</button>
+                <button type="button" id="curve-track-exam" onclick="setClarityTrack('phase2')" class="spring-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-stone-600 hover:text-[#111111]">Exam Sprint</button>
+              </div>
+              <button type="button" onclick="focusHeroSearch()" class="mag-btn px-5 py-2.5 rounded-full bg-[#635BFF] hover:bg-[#5248E5] text-white text-xs sm:text-sm font-semibold shadow-sm transition w-fit">
+                Start your journey →
+              </button>
+            </div>
           </div>
 
           <div class="relative px-4 sm:px-10 pt-7 pb-6">
@@ -515,7 +610,7 @@
                 <div id="curve-pixel-icon" class="w-10 h-10 rounded-lg bg-[#FEF08A] border-2 border-[#111111] flex items-center justify-center shadow-[2px_2px_0_#111111] text-base font-mono font-bold text-[#111111]">
                   ☺
                 </div>
-                <span id="curve-step-tag" class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#635BFF] font-bold">DAY 1 · JOIN</span>
+                <span id="curve-step-tag" class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#635BFF] font-bold">STEP 01 · JOIN</span>
               </div>
               <h3 id="curve-title" class="mt-3 text-lg sm:text-xl font-semibold tracking-tight text-[#111111]">
                 Student discovers MeritBridge &amp; joins in 30 seconds
@@ -551,26 +646,26 @@
                 </g>
               </svg>
 
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-0 border-t border-stone-200 pt-3 mt-1">
-                <button type="button" id="curve-btn-1" onclick="setClarityCurveStep(1)" onmouseenter="setClarityCurveStep(1, true)" class="text-left px-2 py-2 rounded-lg transition bg-[#635BFF]/10">
-                  <p class="font-mono text-[11px] font-bold tracking-wider text-[#111111]">DAY 1</p>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5 border-t border-stone-200 pt-3.5 mt-2">
+                <button type="button" id="curve-btn-1" onclick="setClarityCurveStep(1)" onmouseenter="setClarityCurveStep(1, true)" class="sprint-node text-left px-3 py-2.5 rounded-xl border border-[#635BFF]/30 transition bg-[#635BFF]/10">
+                  <p class="font-mono text-[10px] font-bold tracking-wider text-[#635BFF]">STEP 01</p>
                   <p class="text-xs font-semibold text-[#111111] mt-0.5">Student Joins</p>
                 </button>
-                <button type="button" id="curve-btn-2" onclick="setClarityCurveStep(2)" onmouseenter="setClarityCurveStep(2, true)" class="text-left px-2 py-2 rounded-lg transition hover:bg-stone-50">
-                  <p class="font-mono text-[11px] font-bold tracking-wider text-stone-400">DAY 2</p>
-                  <p class="text-xs font-medium text-stone-500 mt-0.5">Takes 1-on-1 Call</p>
+                <button type="button" id="curve-btn-2" onclick="setClarityCurveStep(2)" onmouseenter="setClarityCurveStep(2, true)" class="sprint-node text-left px-3 py-2.5 rounded-xl border border-stone-200/80 bg-[#FAF9F7] transition hover:bg-white">
+                  <p class="font-mono text-[10px] font-bold tracking-wider text-stone-400">STEP 02</p>
+                  <p class="text-xs font-medium text-stone-600 mt-0.5">Takes 1-on-1 Call</p>
                 </button>
-                <button type="button" id="curve-btn-3" onclick="setClarityCurveStep(3)" onmouseenter="setClarityCurveStep(3, true)" class="text-left px-2 py-2 rounded-lg transition hover:bg-stone-50">
-                  <p class="font-mono text-[11px] font-bold tracking-wider text-stone-400">DAY 4</p>
-                  <p class="text-xs font-medium text-stone-500 mt-0.5">Total Clarity</p>
+                <button type="button" id="curve-btn-3" onclick="setClarityCurveStep(3)" onmouseenter="setClarityCurveStep(3, true)" class="sprint-node text-left px-3 py-2.5 rounded-xl border border-stone-200/80 bg-[#FAF9F7] transition hover:bg-white">
+                  <p class="font-mono text-[10px] font-bold tracking-wider text-stone-400">STEP 03</p>
+                  <p class="text-xs font-medium text-stone-600 mt-0.5">Total Clarity</p>
                 </button>
-                <button type="button" id="curve-btn-4" onclick="setClarityCurveStep(4)" onmouseenter="setClarityCurveStep(4, true)" class="text-left px-2 py-2 rounded-lg transition hover:bg-stone-50">
-                  <p class="font-mono text-[11px] font-bold tracking-wider text-stone-400">WEEK 1</p>
-                  <p class="text-xs font-medium text-stone-500 mt-0.5">Cracks Interview</p>
+                <button type="button" id="curve-btn-4" onclick="setClarityCurveStep(4)" onmouseenter="setClarityCurveStep(4, true)" class="sprint-node text-left px-3 py-2.5 rounded-xl border border-stone-200/80 bg-[#FAF9F7] transition hover:bg-white">
+                  <p class="font-mono text-[10px] font-bold tracking-wider text-stone-400">STEP 04</p>
+                  <p class="text-xs font-medium text-stone-600 mt-0.5">Cracks Interview</p>
                 </button>
-                <button type="button" id="curve-btn-5" onclick="setClarityCurveStep(5)" onmouseenter="setClarityCurveStep(5, true)" class="text-left px-2 py-2 rounded-lg transition hover:bg-stone-50 col-span-2 sm:col-span-1">
-                  <p class="font-mono text-[11px] font-bold tracking-wider text-stone-400">WEEK 2</p>
-                  <p class="text-xs font-medium text-stone-500 mt-0.5">Secures Internship</p>
+                <button type="button" id="curve-btn-5" onclick="setClarityCurveStep(5)" onmouseenter="setClarityCurveStep(5, true)" class="sprint-node text-left px-3 py-2.5 rounded-xl border border-stone-200/80 bg-[#FAF9F7] transition hover:bg-white col-span-2 sm:col-span-1">
+                  <p class="font-mono text-[10px] font-bold tracking-wider text-stone-400">STEP 05</p>
+                  <p class="text-xs font-medium text-stone-600 mt-0.5">Secures Internship</p>
                 </button>
               </div>
             </div>
@@ -649,7 +744,7 @@
         <div class="pt-12 pb-16">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
             <!-- Bento 1: Soft Alabaster -->
-            <div class="rounded-[26px] bg-[#F6F5F2] border border-stone-200/90 p-6 sm:p-7 flex flex-col justify-between hover:-translate-y-1 transition duration-300">
+            <div class="tilt-card rounded-[26px] bg-[#F6F5F2] border border-stone-200/90 p-6 sm:p-7 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="font-mono text-[11px] text-stone-400">01 / TRUST</span>
@@ -664,7 +759,7 @@
             </div>
 
             <!-- Bento 2: High-Contrast Jet-Black Anchor Card -->
-            <div class="rounded-[26px] bg-[#111111] text-white border border-stone-800 p-6 sm:p-7 flex flex-col justify-between shadow-[0_24px_54px_-18px_rgba(17,17,17,0.38)] hover:-translate-y-1 transition duration-300">
+            <div class="tilt-card rounded-[26px] bg-[#111111] text-white border border-stone-800 p-6 sm:p-7 flex flex-col justify-between shadow-[0_24px_54px_-18px_rgba(17,17,17,0.38)]">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="font-mono text-[11px] text-stone-500">02 / PRIVACY</span>
@@ -679,7 +774,7 @@
             </div>
 
             <!-- Bento 3: Soft Blush Editorial Card -->
-            <div class="rounded-[26px] bg-[#F5B8E6]/22 border border-[#F5B8E6]/50 p-6 sm:p-7 flex flex-col justify-between hover:-translate-y-1 transition duration-300">
+            <div class="tilt-card rounded-[26px] bg-[#F5B8E6]/22 border border-[#F5B8E6]/50 p-6 sm:p-7 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="font-mono text-[11px] text-stone-600">03 / SARVAM AI</span>
@@ -688,7 +783,7 @@
                   </span>
                 </div>
                 <h3 class="mt-5 text-xl font-semibold tracking-[-0.02em] text-[#111111]">Opt-In AI Action Plan</h3>
-                <p class="mt-2 text-xs sm:text-sm text-stone-700 leading-relaxed">Walk away with a written 7-day roadmap in English, Hindi, Telugu, Tamil, Kannada, or Marathi.</p>
+                <p class="mt-2 text-xs sm:text-sm text-stone-700 leading-relaxed">Walk away with a written personalized roadmap in English, Hindi, Telugu, Tamil, Kannada, or Marathi.</p>
               </div>
               <p class="mt-6 pt-4 border-t border-[#F5B8E6]/50 text-[11px] font-mono uppercase tracking-[0.14em] text-stone-600">DPDP Consent-First Audio</p>
             </div>
@@ -934,6 +1029,56 @@
               </div>
             </div>
           </div>
+
+          <!-- Optional Goal Sprint & Approach Playbook Builder (Mentor Studio) -->
+          <div class="md-stagger apple-card tilt-card rounded-[28px] p-6">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-[#8B72E8] font-semibold">Optional Mentee Add-On</p>
+                <h2 class="mt-1 text-lg font-semibold tracking-tight text-[#111111]">Goal Sprint &amp; Approach Guide</h2>
+              </div>
+              <button type="button" id="md-sprint-toggle" onclick="toggleMentorSprintOffer()" class="spring-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#10B981]/12 border border-[#10B981]/35 text-[11px] font-semibold text-[#065F46]">
+                <span id="md-sprint-dot" class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                <span id="md-sprint-status">Enabled</span>
+              </button>
+            </div>
+            <p class="mt-1.5 text-xs text-stone-500">Offer an optional multi-step roadmap so students can opt in to crack an interview or exam with your personal approach.</p>
+
+            <div id="md-sprint-config" class="mt-4 space-y-3">
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-[#F5F5F7] border border-black/[0.06]">
+                <button type="button" id="md-tpl-interview" onclick="setMentorSprintTrack('phase1')" class="spring-pill py-1.5 rounded-full text-[11px] font-semibold bg-white text-[#111111] shadow-sm">Interview Track</button>
+                <button type="button" id="md-tpl-exam" onclick="setMentorSprintTrack('phase2')" class="spring-pill py-1.5 rounded-full text-[11px] font-medium text-stone-500 hover:text-[#111111]">Exam Track</button>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-mono uppercase tracking-wider text-stone-400 mb-1">Sprint Title</label>
+                <input id="md-sprint-title-input" type="text" value="Crack Data Science Internships" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs font-medium text-[#111111] focus:outline-none focus:border-[#8B72E8]" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-mono uppercase tracking-wider text-stone-400 mb-1">Included 20m Calls</label>
+                  <select id="md-sprint-calls-input" onchange="updateMentorSprintNetPreview()" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs font-medium text-[#111111] focus:outline-none focus:border-[#8B72E8]">
+                    <option value="2" selected>2 × 20m Calls + Guide</option>
+                    <option value="3">3 × 20m Calls + Guide</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-mono uppercase tracking-wider text-stone-400 mb-1">Bundle Price (₹)</label>
+                  <input id="md-sprint-price-input" type="number" min="249" max="1499" step="50" value="399" oninput="updateMentorSprintNetPreview()" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#8B72E8]" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#8B72E8]/8 border border-[#8B72E8]/20 text-[11px]">
+                <span class="text-stone-600">Your 65% Take-Home per Sprint</span>
+                <span id="md-sprint-net-preview" class="font-semibold text-[#8B72E8]">₹259 Net</span>
+              </div>
+
+              <button type="button" onclick="saveMentorSprintConfig()" class="mag-btn w-full py-2.5 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-[#8B72E8] transition">
+                Save &amp; Sync Goal Sprint Live
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="lg:col-span-7">
@@ -1133,9 +1278,41 @@
           <div id="student-bookings-list" class="space-y-4"></div>
         </div>
 
-        <div class="lg:col-span-5 space-y-4">
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Interactive Optional Goal Sprint Tracker (Live Milestone Card) -->
+          <div class="tilt-card rounded-[26px] bg-white border border-stone-200/90 p-5 sm:p-6 shadow-[0_14px_38px_-18px_rgba(17,17,17,0.1)]">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full sprint-shimmer border border-[#8B72E8]/25 text-[10px] font-mono uppercase tracking-[0.16em] text-[#635BFF] font-semibold">Optional Goal Sprint</span>
+                <h3 id="stu-sprint-title" class="mt-1.5 text-base font-semibold tracking-tight text-[#111111]">Crack Data Science Internships</h3>
+                <p id="stu-sprint-mentor" class="text-[11px] text-stone-500 mt-0.5">Guided by Karthik Reddy · Flipkart</p>
+              </div>
+              <span id="stu-sprint-pct" class="px-2.5 py-1 rounded-full bg-[#111111] text-white font-mono text-[11px] font-bold shrink-0">60%</span>
+            </div>
+
+            <!-- Track Switcher (Preview Interview vs Exam Sprint) -->
+            <div class="mt-3 flex items-center gap-1 p-1 rounded-full bg-[#F5F4F1] border border-stone-200/80">
+              <button type="button" id="stu-sprint-tab-p1" onclick="setStudentSprintTab('phase1')" class="spring-pill flex-1 py-1.5 rounded-full text-[11px] font-semibold bg-white text-[#111111] shadow-sm">Interview Sprint</button>
+              <button type="button" id="stu-sprint-tab-p2" onclick="setStudentSprintTab('phase2')" class="spring-pill flex-1 py-1.5 rounded-full text-[11px] font-medium text-stone-500 hover:text-[#111111]">Exam Sprint</button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-3.5 h-2 rounded-full bg-[#F2F1EF] overflow-hidden">
+              <div id="stu-sprint-bar" class="h-full rounded-full bg-gradient-to-r from-[#8B72E8] to-[#10B981] transition-all duration-500" style="width: 60%"></div>
+            </div>
+
+            <!-- Clickable 5-Step Milestone Grid (Step 01 -> Step 05) -->
+            <div id="stu-sprint-grid" class="mt-4 grid grid-cols-2 gap-2"></div>
+
+            <!-- Mentor Approach Guide Note -->
+            <div class="mt-3.5 p-3 rounded-xl bg-[#F8F7F4] border border-stone-200/80 text-[11px] text-stone-600 leading-relaxed">
+              <span class="font-semibold text-[#111111]">Mentor Approach Note:</span>
+              <span id="stu-sprint-approach">Focus 60% on SQL window functions + 2 deployed ML case studies before mock #1.</span>
+            </div>
+          </div>
+
           <p class="text-[11px] uppercase tracking-[0.2em] text-stone-500 font-semibold">Saved AI Action Plans</p>
-          <div class="rounded-2xl bg-[#16161A] text-white p-6 border border-stone-800 specular-card">
+          <div class="tilt-card rounded-2xl bg-[#16161A] text-white p-6 border border-stone-800 specular-card">
             <p class="text-[10px] uppercase tracking-[0.2em] text-[#F5B8E6]">Latest Roadmap · Sarvam AI</p>
             <h3 class="mt-1.5 text-lg font-semibold">Amazon SDE OA &amp; Resume Checklist</h3>
             <p class="mt-1 text-xs text-stone-400">From your 20m call with Ananya Sharma (Amazon)</p>
@@ -1152,7 +1329,7 @@
   </section>
 
   <!-- ROLE-BASED SIGN-IN MODAL (STUDENT / MENTEE vs. VERIFIED MENTOR) -->
-  <div id="role-auth-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+  <div id="role-auth-modal" class="modal-shell fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
     <div class="relative w-full max-w-lg rounded-3xl bg-[#16161A] border border-stone-800 p-7 sm:p-8 text-white shadow-2xl specular-card">
       <button type="button" onclick="closeRoleAuthModal()" class="absolute top-5 right-5 p-2 rounded-full bg-stone-900 border border-stone-800 text-stone-400 hover:text-white" aria-label="Close sign in">
         <i data-lucide="x" class="w-4 h-4"></i>
@@ -1221,14 +1398,14 @@
   </div>
 
   <!-- MENTOR PROFILE MODAL: 60s VIDEO POPUP + FLEXIBLE 20/40/60m BOOKING -->
-  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
-    <div class="w-full max-w-3xl rounded-2xl bg-[#16161A] border border-stone-800 text-white shadow-2xl overflow-hidden relative my-4 sm:my-auto">
+  <div id="profile-modal" class="modal-shell fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-3xl rounded-2xl sm:rounded-3xl bg-[#16161A] border border-stone-800 text-white shadow-2xl overflow-hidden relative my-3 sm:my-auto max-h-[92dvh] overflow-y-auto">
       <button type="button" onclick="closeProfileModal()" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 p-2 rounded-full bg-black/70 hover:bg-black text-stone-200" aria-label="Close booking modal">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
 
       <div class="grid grid-cols-1 md:grid-cols-12">
-        <div class="md:col-span-5 relative bg-black min-h-[190px] sm:min-h-[340px] flex items-end">
+        <div class="md:col-span-5 relative bg-black min-h-[155px] sm:min-h-[340px] flex items-end">
           <img id="pm-video-poster" src="" alt="60s Mentor Intro" class="absolute inset-0 w-full h-full object-cover opacity-85" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-black/30"></div>
           <button type="button" onclick="playClick(); showToast('Playing 60-second mentor intro reel')" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-[#F2F1EF]/90 text-[#111111] flex items-center justify-center shadow-2xl hover:scale-105 transition">
@@ -1240,7 +1417,7 @@
           </div>
         </div>
 
-        <div class="md:col-span-7 p-6 flex flex-col justify-between">
+        <div class="md:col-span-7 p-4 sm:p-6 flex flex-col justify-between">
           <!-- Mentor Header + 3-Step Breadcrumb -->
           <div class="pb-4 border-b border-stone-800">
             <div class="flex items-center justify-between gap-3">
@@ -1264,32 +1441,68 @@
             </div>
           </div>
 
-          <!-- STEP 1: DURATION, SLOT & FORMAT -->
+          <!-- STEP 1: SINGLE SESSION (DEFAULT) OR OPTIONAL GOAL SPRINT -->
           <div id="pm-step-1" class="space-y-4 mt-4">
-            <div>
-              <p class="text-[11px] uppercase tracking-wider text-stone-400 mb-2">1. Session Duration (1 Slot = 20m)</p>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="setModalDuration(20)" id="dur-20" class="py-2 rounded-xl text-xs font-semibold bg-[#F2F1EF] text-[#111111]">20 min</button>
-                <button type="button" onclick="setModalDuration(40)" id="dur-40" class="py-2 rounded-xl text-xs font-medium bg-stone-900 border border-stone-700 text-stone-300">40 min</button>
-                <button type="button" onclick="setModalDuration(60)" id="dur-60" class="py-2 rounded-xl text-xs font-medium bg-stone-900 border border-stone-700 text-stone-300">60 min</button>
+            <!-- Optional Booking Mode Switcher (Shown when mentor offers a Goal Sprint) -->
+            <div id="pm-mode-wrap" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#111111] border border-stone-800">
+              <button type="button" id="pm-mode-single" onclick="setBookingMode('single')" class="spring-pill py-2 px-3 rounded-xl text-xs font-semibold bg-[#F2F1EF] text-[#111111] shadow-sm">
+                Single 1-on-1 Call
+              </button>
+              <button type="button" id="pm-mode-sprint" onclick="setBookingMode('sprint')" class="spring-pill py-2 px-3 rounded-xl text-xs font-medium text-stone-300 hover:text-white flex items-center justify-center gap-1.5">
+                <span class="text-[#F5B8E6]">✦</span>
+                <span id="pm-mode-sprint-label">Goal Sprint (Optional)</span>
+              </button>
+            </div>
+
+            <!-- PANEL A: SINGLE 1-ON-1 SESSION -->
+            <div id="pm-single-panel" class="space-y-4">
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-stone-400 mb-2">1. Session Duration (1 Slot = 20m)</p>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="setModalDuration(20)" id="dur-20" class="py-2 rounded-xl text-xs font-semibold bg-[#F2F1EF] text-[#111111]">20 min</button>
+                  <button type="button" onclick="setModalDuration(40)" id="dur-40" class="py-2 rounded-xl text-xs font-medium bg-stone-900 border border-stone-700 text-stone-300">40 min</button>
+                  <button type="button" onclick="setModalDuration(60)" id="dur-60" class="py-2 rounded-xl text-xs font-medium bg-stone-900 border border-stone-700 text-stone-300">60 min</button>
+                </div>
+              </div>
+
+              <div>
+                <p id="pm-avail-label" class="text-[11px] uppercase tracking-wider text-stone-400 mb-2">2. Pick Time Window</p>
+                <div id="pm-slots" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-stone-400 mb-2">3. Format</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="setModalFormat('call')" id="fmt-call" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F2F1EF] text-[#111111]">Call Only</button>
+                  <button type="button" onclick="setModalFormat('chat')" id="fmt-chat" class="px-3 py-1.5 rounded-full text-xs font-medium bg-stone-900 border border-stone-700 text-stone-300">Chat Only</button>
+                  <button type="button" onclick="setModalFormat('plus')" id="fmt-plus" class="px-3 py-1.5 rounded-full text-xs font-medium bg-stone-900 border border-stone-700 text-stone-300">Call + Follow-Up Chat (+₹70)</button>
+                </div>
               </div>
             </div>
 
-            <div>
-              <p id="pm-avail-label" class="text-[11px] uppercase tracking-wider text-stone-400 mb-2">2. Pick Time Window</p>
-              <div id="pm-slots" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <div>
-              <p class="text-[11px] uppercase tracking-wider text-stone-400 mb-2">3. Format</p>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="setModalFormat('call')" id="fmt-call" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F2F1EF] text-[#111111]">Call Only</button>
-                <button type="button" onclick="setModalFormat('chat')" id="fmt-chat" class="px-3 py-1.5 rounded-full text-xs font-medium bg-stone-900 border border-stone-700 text-stone-300">Chat Only</button>
-                <button type="button" onclick="setModalFormat('plus')" id="fmt-plus" class="px-3 py-1.5 rounded-full text-xs font-medium bg-stone-900 border border-stone-700 text-stone-300">Call + Follow-Up Chat (+₹70)</button>
+            <!-- PANEL B: OPTIONAL GOAL SPRINT & PERSONAL APPROACH GUIDE -->
+            <div id="pm-sprint-panel" class="hidden space-y-3.5">
+              <div class="p-3.5 rounded-2xl bg-[#111111] border border-[#8B72E8]/40">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span id="pm-sprint-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#8B72E8]/20 text-[#F5B8E6] text-[10px] font-semibold">Interview Goal Sprint</span>
+                    <h4 id="pm-sprint-title" class="mt-1.5 text-sm font-semibold text-white">Crack Data Science Internships</h4>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p id="pm-sprint-price" class="text-base font-bold text-white">₹399</p>
+                    <p id="pm-sprint-slots-meta" class="text-[10px] text-[#10B981]">2 × 20m calls + Guide</p>
+                  </div>
+                </div>
+                <p id="pm-sprint-guide-note" class="mt-2 text-[11px] text-stone-300 leading-relaxed"></p>
+                <div id="pm-sprint-milestones" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-wider text-stone-400 mb-2">Pick Kickoff 20m Slot</p>
+                <div id="pm-sprint-kickoff-slots" class="flex flex-wrap gap-2"></div>
               </div>
             </div>
 
-            <button type="button" id="pm-book-btn" onclick="goModalStep(2)" class="w-full py-3 rounded-full bg-[#8B72E8] text-white text-xs font-semibold hover:bg-[#F2F1EF] transition">
+            <button type="button" id="pm-book-btn" onclick="goModalStep(2)" class="mag-btn w-full py-3 rounded-full bg-[#8B72E8] text-white text-xs font-semibold hover:bg-[#F2F1EF] hover:text-[#111111] transition">
               Next: Add Pre-Call Brief →
             </button>
           </div>
@@ -1359,9 +1572,17 @@
               </div>
             </div>
 
+            <!-- CTO DPDP Act (2023) Explicit Opt-In Recording Consent (Unchecked by Default) -->
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#111111] border border-stone-800 cursor-pointer hover:border-[#8B72E8]/50 transition">
+              <input id="pm-dpdp-consent" type="checkbox" class="mt-0.5 rounded border-stone-600 accent-[#8B72E8]" />
+              <span class="text-[11px] text-stone-400 leading-snug">
+                <strong class="text-stone-200 font-medium">Optional AI Summary Consent (DPDP):</strong> Record this session to generate my Sarvam AI Action Plan &amp; Sprint milestones. Raw audio auto-deletes after 14 days; zero phone numbers shared.
+              </span>
+            </label>
+
             <div class="flex items-center gap-2.5 pt-1">
               <button type="button" onclick="goModalStep(1)" class="px-4 py-2.5 rounded-full bg-stone-900 border border-stone-800 text-xs text-stone-300 hover:text-white">← Back</button>
-              <button type="button" id="pm-to-upi-btn" onclick="goModalStep(3)" class="flex-1 py-2.5 rounded-full bg-[#8B72E8] text-white text-xs font-semibold hover:bg-[#F2F1EF] transition">Proceed to UPI Checkout →</button>
+              <button type="button" id="pm-to-upi-btn" onclick="goModalStep(3)" class="mag-btn flex-1 py-2.5 rounded-full bg-[#8B72E8] text-white text-xs font-semibold hover:bg-[#F2F1EF] hover:text-[#111111] transition">Proceed to UPI Checkout →</button>
             </div>
           </div>
 
@@ -1820,7 +2041,7 @@
       }
 
       grid.innerHTML = matches.slice(0, 6).map(m => `
-        <article onclick="openProfileModal('${m.id}')" class="group cursor-pointer rounded-[26px] bg-[#F5F4F1] p-1.5 border border-stone-200/80 hover:border-[#8B72E8]/60 hover:-translate-y-1 transition-all duration-300 shadow-[0_2px_10px_rgba(17,17,17,0.03)] hover:shadow-[0_22px_44px_-16px_rgba(139,114,232,0.22)]">
+        <article onclick="openProfileModal('${m.id}')" class="tilt-card group cursor-pointer rounded-[26px] bg-[#F5F4F1] p-1.5 border border-stone-200/80 hover:border-[#8B72E8]/60 shadow-[0_2px_10px_rgba(17,17,17,0.03)] hover:shadow-[0_22px_44px_-16px_rgba(139,114,232,0.22)]">
           <div class="h-full rounded-[20px] bg-white p-4 sm:p-5 flex flex-col justify-between border border-white shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]">
             <div>
               <!-- Top Identity + Tactile Pill Badges (Loops + Cobot Style) -->
@@ -1845,6 +2066,7 @@
                 <span class="px-2.5 py-0.5 rounded-full bg-[#F5B8E6]/35 text-[#111111] text-[10px] font-semibold">${m.lang}</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-[#F5F4F1] text-stone-600 text-[10px] font-medium truncate max-w-[160px]">${currentMode === 'phase1' ? m.college : m.rankText}</span>
                 ${m.online ? '<span class="px-2 py-0.5 rounded-full bg-[#10B981]/12 text-[#10B981] text-[10px] font-semibold">Online</span>' : ''}
+                ${m.sprintEnabled !== false ? `<span class="px-2 py-0.5 rounded-full sprint-shimmer border border-[#8B72E8]/25 text-[#635BFF] text-[10px] font-semibold">✦ ${currentMode === 'phase1' ? 'Interview Sprint' : 'Exam Sprint'}</span>` : ''}
               </div>
 
               <!-- Recessed Editorial Hook Box -->
@@ -2099,7 +2321,111 @@
     }
 
     let modalStep = 1;
+    let modalBookingMode = 'single'; // 'single' | 'sprint'
     let briefMode = 'text';
+
+    const SPRINT_TEMPLATES = {
+      phase1: {
+        badge: 'Interview Goal Sprint',
+        durationLabel: 'Self-Paced',
+        defaultCalls: 2,
+        guideNote: 'Includes annotated resume teardown, role-specific interview approach sheet, 2 live 20m calls (audit + mock), and async voice/chat check-ins.',
+        milestones: [
+          { time: 'STEP 01', label: 'Resume & Gap Audit', done: true },
+          { time: 'STEP 02', label: 'Role Approach Guide', done: true },
+          { time: 'STEP 03', label: 'Live 20m Mock Call', done: true },
+          { time: 'STEP 04', label: 'Fix Weak Spots', done: false },
+          { time: 'STEP 05', label: 'Final Interview Ready', done: false }
+        ]
+      },
+      phase2: {
+        badge: 'Exam Goal Sprint',
+        durationLabel: 'Self-Paced',
+        defaultCalls: 2,
+        guideNote: 'Includes chapter-weightage priority sheet, weekly mock error-log review, 2 live 20m strategy calls, and alternate-day voice accountability.',
+        milestones: [
+          { time: 'STEP 01', label: 'Score Diagnostic', done: true },
+          { time: 'STEP 02', label: 'Priority Chapter Plan', done: true },
+          { time: 'STEP 03', label: 'Mock Error Audit', done: false },
+          { time: 'STEP 04', label: 'Speed & Accuracy Drill', done: false },
+          { time: 'STEP 05', label: 'Exam-Day Strategy', done: false }
+        ]
+      }
+    };
+
+    const STUDENT_SPRINTS = {
+      phase1: {
+        title: 'Crack Data Science Internships',
+        mentor: 'Karthik Reddy · Flipkart',
+        approach: 'Focus 60% on SQL window functions + 2 deployed ML case studies before live mock #1.',
+        milestones: JSON.parse(JSON.stringify(SPRINT_TEMPLATES.phase1.milestones))
+      },
+      phase2: {
+        title: 'AP EAPCET Under 5K Rank Push',
+        mentor: 'Vamsi K. · AU Visakhapatnam',
+        approach: 'Lock top 18 high-weightage Physics/Math chapters first, then audit every mock error within 2 hours.',
+        milestones: JSON.parse(JSON.stringify(SPRINT_TEMPLATES.phase2.milestones))
+      }
+    };
+    let activeStudentSprintTab = 'phase1';
+    let mentorSprintConfig = {
+      enabled: true,
+      track: 'phase1',
+      title: 'Crack Data Science Internships',
+      calls: 2,
+      price: 399
+    };
+
+    function getSprintForProfile(p) {
+      const isP2 = p && p.id && p.id.startsWith('p2-');
+      const tpl = isP2 ? SPRINT_TEMPLATES.phase2 : SPRINT_TEMPLATES.phase1;
+      if (p && p.id === 'p1-1') {
+        const activeTpl = SPRINT_TEMPLATES[mentorSprintConfig.track] || tpl;
+        return {
+          enabled: mentorSprintConfig.enabled,
+          track: mentorSprintConfig.track,
+          badge: activeTpl.badge,
+          title: mentorSprintConfig.title,
+          calls: mentorSprintConfig.calls,
+          price: mentorSprintConfig.price,
+          guideNote: activeTpl.guideNote,
+          milestones: activeTpl.milestones
+        };
+      }
+      const price = p && p.base20 >= 249 ? 549 : 399;
+      const title = isP2
+        ? `Crack ${p.domain || 'Exam'} & ${p.company} Strategy`
+        : `Crack ${p.domain || 'Role'} Interviews at ${p.company} Tier`;
+      return {
+        enabled: p ? p.sprintEnabled !== false : true,
+        track: isP2 ? 'phase2' : 'phase1',
+        badge: tpl.badge,
+        title,
+        calls: tpl.defaultCalls,
+        price,
+        guideNote: tpl.guideNote,
+        milestones: tpl.milestones
+      };
+    }
+
+    function openModalAnimated(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden', 'is-exiting');
+      m.classList.add('flex', 'is-entering');
+      setTimeout(() => m.classList.remove('is-entering'), 340);
+    }
+
+    function closeModalAnimated(id) {
+      const m = document.getElementById(id);
+      if (!m || m.classList.contains('hidden')) return;
+      m.classList.remove('is-entering');
+      m.classList.add('is-exiting');
+      setTimeout(() => {
+        m.classList.add('hidden');
+        m.classList.remove('flex', 'is-exiting');
+      }, 210);
+    }
     let upiMethod = 'apps';
     let selectedUpiApp = 'Google Pay';
     let voiceRecActive = false;
@@ -2111,12 +2437,46 @@
 
     function getModalTotal() {
       if (!activeProfile) return 149;
+      if (modalBookingMode === 'sprint') {
+        return getSprintForProfile(activeProfile).price;
+      }
       const slots = modalDuration / 20;
       const extra = modalFormat === 'plus' ? 70 : 0;
       return activeProfile.base20 * slots + extra;
     }
 
-    function openProfileModal(id) {
+    function setBookingMode(mode, silent) {
+      if (!silent) playClick(590);
+      modalBookingMode = mode;
+      const sp = document.getElementById('pm-single-panel');
+      const gp = document.getElementById('pm-sprint-panel');
+      const bSingle = document.getElementById('pm-mode-single');
+      const bSprint = document.getElementById('pm-mode-sprint');
+      if (bSingle) bSingle.className = mode === 'single'
+        ? 'spring-pill py-2 px-3 rounded-xl text-xs font-semibold bg-[#F2F1EF] text-[#111111] shadow-sm'
+        : 'spring-pill py-2 px-3 rounded-xl text-xs font-medium text-stone-300 hover:text-white';
+      if (bSprint) bSprint.className = mode === 'sprint'
+        ? 'spring-pill py-2 px-3 rounded-xl text-xs font-semibold bg-[#8B72E8] text-white shadow-sm flex items-center justify-center gap-1.5'
+        : 'spring-pill py-2 px-3 rounded-xl text-xs font-medium text-stone-300 hover:text-white flex items-center justify-center gap-1.5';
+      if (sp && gp) {
+        const showEl = mode === 'sprint' ? gp : sp;
+        const hideEl = mode === 'sprint' ? sp : gp;
+        hideEl.classList.add('hidden');
+        showEl.classList.remove('hidden', 'step-swap-in');
+        void showEl.offsetWidth;
+        showEl.classList.add('step-swap-in');
+      }
+      const briefTxt = document.getElementById('pm-brief-text');
+      if (briefTxt && activeProfile) {
+        const isP2 = activeProfile.id && activeProfile.id.startsWith('p2-');
+        briefTxt.placeholder = mode === 'sprint'
+          ? (isP2 ? 'Share your latest mock score, weak chapters, target rank & exam date for your exam sprint...' : 'Share your resume link, target role/company & interview goal for your interview sprint...')
+          : 'Share your exact doubt, resume bottleneck, or rank/college confusion so your mentor prepares in advance...';
+      }
+      updateModalBookButton();
+    }
+
+    function openProfileModal(id, forceMode) {
       playClick(660);
       activeProfile = [...PROFILES.phase1, ...PROFILES.phase2].find(p => p.id === id);
       if (!activeProfile) return;
@@ -2129,21 +2489,54 @@
       resetVoiceRecording(true);
       const briefTxt = document.getElementById('pm-brief-text');
       if (briefTxt) briefTxt.value = '';
+      const dpdp = document.getElementById('pm-dpdp-consent');
+      if (dpdp) dpdp.checked = false;
+
+      // Populate Optional Goal Sprint details
+      const sprint = getSprintForProfile(activeProfile);
+      const modeWrap = document.getElementById('pm-mode-wrap');
+      if (modeWrap) modeWrap.classList.toggle('hidden', !sprint.enabled);
+      const sb = document.getElementById('pm-sprint-badge');
+      if (sb) sb.textContent = sprint.badge;
+      const st = document.getElementById('pm-sprint-title');
+      if (st) st.textContent = sprint.title;
+      const spr = document.getElementById('pm-sprint-price');
+      if (spr) spr.textContent = `₹${sprint.price}`;
+      const smeta = document.getElementById('pm-sprint-slots-meta');
+      if (smeta) smeta.textContent = `${sprint.calls} × 20m calls + Guide`;
+      const sgn = document.getElementById('pm-sprint-guide-note');
+      if (sgn) sgn.textContent = sprint.guideNote;
+      const smBox = document.getElementById('pm-sprint-milestones');
+      if (smBox) {
+        smBox.innerHTML = sprint.milestones.map((m, idx) => `
+          <div class="sprint-node px-2.5 py-2 rounded-xl bg-[#16161A] border border-stone-800 ${idx === 4 ? 'sm:col-span-2 bg-[#8B72E8]/12 border-[#8B72E8]/35' : ''}">
+            <p class="font-mono text-[9px] uppercase tracking-wider ${idx === 4 ? 'text-[#F5B8E6]' : 'text-stone-400'}">${m.time}</p>
+            <p class="text-[11px] font-medium text-white mt-0.5">${m.label}</p>
+          </div>
+        `).join('');
+      }
+      const kickBox = document.getElementById('pm-sprint-kickoff-slots');
+      if (kickBox) {
+        const kickSlots = ['11:00 – 11:20', '11:20 – 11:40', '11:40 – 12:00'];
+        kickBox.innerHTML = kickSlots.map(sl => `
+          <button type="button" onclick="pickModalSlot('${sl}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+            selectedSlotText === sl ? 'bg-[#8B72E8] text-white border-[#8B72E8]' : 'bg-stone-900 border-stone-700 text-white'
+          }">${sl}</button>
+        `).join('');
+      }
+
       setBriefMode('text');
       setModalDuration(20);
       setModalFormat('call');
+      setBookingMode(forceMode === 'sprint' && sprint.enabled ? 'sprint' : 'single', true);
       goModalStep(1, true);
-      const m = document.getElementById('profile-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      openModalAnimated('profile-modal');
       if (window.lucide) lucide.createIcons();
     }
 
     function closeProfileModal() {
       stopVoiceRecordingCleanup();
-      const m = document.getElementById('profile-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      closeModalAnimated('profile-modal');
     }
 
     function goModalStep(step, silent) {
@@ -2151,7 +2544,14 @@
       modalStep = step;
       [1, 2, 3, 4].forEach(n => {
         const el = document.getElementById('pm-step-' + n);
-        if (el) el.classList.toggle('hidden', n !== step);
+        if (!el) return;
+        if (n === step) {
+          el.classList.remove('hidden', 'step-swap-in');
+          void el.offsetWidth;
+          el.classList.add('step-swap-in');
+        } else {
+          el.classList.add('hidden');
+        }
       });
       [1, 2, 3].forEach(n => {
         const ind = document.getElementById('pm-ind-' + n);
@@ -2280,7 +2680,12 @@
     function refreshUpiSummary() {
       const total = getModalTotal();
       const fmtText = modalFormat === 'call' ? 'Call Only' : modalFormat === 'chat' ? 'Chat Only' : 'Call + Follow-Up Chat';
-      document.getElementById('upi-summary-label').textContent = `${modalDuration}m ${fmtText} · ${selectedSlotText}`;
+      if (modalBookingMode === 'sprint' && activeProfile) {
+        const sprint = getSprintForProfile(activeProfile);
+        document.getElementById('upi-summary-label').textContent = `${sprint.badge} (${sprint.calls}×20m + Guide) · Kickoff ${selectedSlotText}`;
+      } else {
+        document.getElementById('upi-summary-label').textContent = `${modalDuration}m ${fmtText} · ${selectedSlotText}`;
+      }
       document.getElementById('upi-summary-price').textContent = `₹${total}`;
       const typed = (document.getElementById('pm-brief-text')?.value || '').trim();
       const briefStatus = voiceRecRecorded && typed
@@ -2321,7 +2726,9 @@
           student: stuName,
           initials,
           sub: stuCol,
-          plan: `${modalDuration}m ${fmtText}`,
+          plan: modalBookingMode === 'sprint' ? `${getSprintForProfile(activeProfile).badge} (${getSprintForProfile(activeProfile).calls}×20m + Guide)` : `${modalDuration}m ${fmtText}`,
+          isSprint: modalBookingMode === 'sprint',
+          recordingConsent: !!document.getElementById('pm-dpdp-consent')?.checked,
           durationMins: modalDuration,
           slot: `Today · ${selectedSlotText}`,
           lang: activeProfile.lang || 'English',
@@ -2336,6 +2743,17 @@
         document.getElementById('pm-confirm-id').textContent = `BOOKING #${bookingCode} · UPI PAID ₹${total}`;
         document.getElementById('pm-confirm-desc').textContent = `Your ${newBooking.plan} with ${activeProfile.name} (${selectedSlotText}) and pre-call brief are now live in both Student Portal & Mentor Studio.`;
         goModalStep(4, true);
+        if (modalBookingMode === 'sprint' && activeProfile) {
+          const sp = getSprintForProfile(activeProfile);
+          STUDENT_SPRINTS[sp.track] = {
+            title: sp.title,
+            mentor: `${activeProfile.name} · ${activeProfile.company}`,
+            approach: sp.guideNote,
+            milestones: sp.milestones.map((m, i) => ({ ...m, done: i === 0 }))
+          };
+          activeStudentSprintTab = sp.track;
+          if (typeof renderStudentSprintTracker === 'function') renderStudentSprintTracker();
+        }
         if (typeof renderStudentBookings === 'function') renderStudentBookings();
         if (typeof renderMentorDashboard === 'function') renderMentorDashboard();
       }, 650);
@@ -2393,8 +2811,13 @@
     function updateModalBookButton() {
       if (!activeProfile) return;
       const total = getModalTotal();
-      const fmtText = modalFormat === 'call' ? 'Call' : modalFormat === 'chat' ? 'Chat' : 'Call + Follow-Up Chat';
-      document.getElementById('pm-book-btn').textContent = `Next: Add Pre-Call Brief (${modalDuration}m ${fmtText} • ₹${total}) →`;
+      if (modalBookingMode === 'sprint') {
+        const sp = getSprintForProfile(activeProfile);
+        document.getElementById('pm-book-btn').textContent = `Next: Add Sprint Goal Brief (${sp.badge} • ₹${total}) →`;
+      } else {
+        const fmtText = modalFormat === 'call' ? 'Call' : modalFormat === 'chat' ? 'Chat' : 'Call + Follow-Up Chat';
+        document.getElementById('pm-book-btn').textContent = `Next: Add Pre-Call Brief (${modalDuration}m ${fmtText} • ₹${total}) →`;
+      }
       const toUpi = document.getElementById('pm-to-upi-btn');
       if (toUpi) toUpi.textContent = `Proceed to UPI Checkout • ₹${total} →`;
     }
@@ -2480,11 +2903,73 @@
       m.classList.remove('flex');
     }
 
+    let activeClarityTrack = 'phase1';
+    const CLARITY_CURVE_BY_TRACK = {
+      phase1: {
+        heading: 'From First Call to Offer<br/><span class="text-stone-400">Optional Interview Sprint on MeritBridge</span>',
+        labels: [
+          ['STEP 01', 'Student Joins'],
+          ['STEP 02', 'Takes 1-on-1 Call'],
+          ['STEP 03', 'Total Clarity'],
+          ['STEP 04', 'Cracks Interview'],
+          ['STEP 05', 'Secures Internship']
+        ],
+        steps: {
+          1: { width: 200, icon: '☺', tag: 'STEP 01 · JOIN & AUDIT', title: 'Student joins & shares a 45s voice doubt brief', bullets: ['Watches 60s intros from peers who cracked their exact target role', 'Optionally opts into the mentor’s Interview Goal Sprint'] },
+          2: { width: 400, icon: '☎', tag: 'STEP 02 · 1-ON-1 CALL', title: 'Takes a private 20m call in their language', bullets: ['Gets an unfiltered resume teardown & role-specific approach guide', 'Zero phone numbers shared inside the encrypted in-app room'] },
+          3: { width: 600, icon: '✦', tag: 'STEP 03 · CLARITY', title: 'Executes with a Sarvam AI roadmap & checklist', bullets: ['Replaces blind applying with exact OA & project benchmarks', 'Uses async voice/chat check-ins to polish outreach & answers'] },
+          4: { width: 800, icon: '⚡', tag: 'STEP 04 · LIVE MOCK', title: 'Cracks the OA & interview rounds with confidence', bullets: ['Completes a 20m live mock interview with targeted weak-spot fixes', 'Walks into company rounds prepared for real evaluation rubrics'] },
+          5: { width: 1000, icon: '★', tag: 'STEP 05 · OFFER', title: 'Secures the internship or placement offer', bullets: ['Turns peer-verified mentorship into a genuine merit-based offer', 'Returns next semester to mentor juniors and earn 65% per session'] }
+        }
+      },
+      phase2: {
+        heading: 'From Confusion to Target Rank<br/><span class="text-stone-400">Optional Exam Sprint on MeritBridge</span>',
+        labels: [
+          ['STEP 01', 'Score Diagnostic'],
+          ['STEP 02', 'Priority Plan'],
+          ['STEP 03', 'Mock Error Audit'],
+          ['STEP 04', 'Speed & Accuracy'],
+          ['STEP 05', 'Exam-Day Ready']
+        ],
+        steps: {
+          1: { width: 200, icon: '◎', tag: 'STEP 01 · DIAGNOSTIC', title: 'Student maps current mock score & target rank band', bullets: ['Picks a verified senior who cracked JEE, BITSAT, EAPCET, KCET, or MHT-CET', 'Shares a 45s voice brief of weak subjects & exam timeline'] },
+          2: { width: 400, icon: '☎', tag: 'STEP 02 · PRIORITY PLAN', title: 'Gets the mentor’s chapter-weightage approach guide', bullets: ['Focuses on high-ROI chapters instead of drowning in 90-chapter syllabi', 'Builds a realistic daily timetable in Telugu, Hindi, Tamil, or English'] },
+          3: { width: 600, icon: '✦', tag: 'STEP 03 · ERROR AUDIT', title: 'Reviews mock-test mistakes on a live 20m call', bullets: ['Fixes silly calculation slips, conceptual gaps & time traps', 'Sarvam AI saves a personalized revision checklist after the call'] },
+          4: { width: 800, icon: '⚡', tag: 'STEP 04 · SPEED DRILL', title: 'Sharpens paper-attempt order & negative-mark control', bullets: ['Async voice check-ins keep daily mock discipline on track', 'Converts borderline attempts into predictable rank jumps'] },
+          5: { width: 1000, icon: '★', tag: 'STEP 05 · EXAM READY', title: 'Enters exam hall & counselling with total clarity', bullets: ['Executes a tested exam-day strategy and unbiased college web-options list', 'No paid agents or misleading Quora threads'] }
+        }
+      }
+    };
+
+    function setClarityTrack(track, silent) {
+      if (!silent) playClick(560);
+      activeClarityTrack = track === 'phase2' ? 'phase2' : 'phase1';
+      const data = CLARITY_CURVE_BY_TRACK[activeClarityTrack];
+      const h = document.getElementById('curve-section-heading');
+      if (h) h.innerHTML = data.heading;
+      const b1 = document.getElementById('curve-track-interview');
+      const b2 = document.getElementById('curve-track-exam');
+      if (b1) b1.className = activeClarityTrack === 'phase1'
+        ? 'spring-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#111111] text-white shadow-sm'
+        : 'spring-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-stone-600 hover:text-[#111111]';
+      if (b2) b2.className = activeClarityTrack === 'phase2'
+        ? 'spring-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#111111] text-white shadow-sm'
+        : 'spring-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-stone-600 hover:text-[#111111]';
+      [1, 2, 3, 4, 5].forEach(n => {
+        const btn = document.getElementById('curve-btn-' + n);
+        if (!btn) return;
+        const ps = btn.querySelectorAll('p');
+        if (ps[0]) ps[0].textContent = data.labels[n - 1][0];
+        if (ps[1]) ps[1].textContent = data.labels[n - 1][1];
+      });
+      setClarityCurveStep(1, true);
+    }
+
     const CLARITY_CURVE_STEPS = {
       1: {
         width: 200,
         icon: '☺',
-        tag: 'DAY 1 · JOIN',
+        tag: 'STEP 01 · JOIN',
         title: 'Student discovers MeritBridge & joins in 30 seconds',
         bullets: [
           'Hears about MeritBridge from campus peers and browses real 60s intros',
@@ -2494,7 +2979,7 @@
       2: {
         width: 400,
         icon: '☎',
-        tag: 'DAY 2 · 1-ON-1 CALL',
+        tag: 'STEP 02 · 1-ON-1 CALL',
         title: 'Takes a private 20-minute call in their language',
         bullets: [
           'Sends a 45s voice doubt brief and hops into an encrypted in-app room',
@@ -2504,17 +2989,17 @@
       3: {
         width: 600,
         icon: '✦',
-        tag: 'DAY 4 · CLARITY',
+        tag: 'STEP 03 · CLARITY',
         title: 'Executes with total clarity & a Sarvam AI roadmap',
         bullets: [
-          'Replaces guesswork with a structured 7-day checklist and templates',
+          'Replaces guesswork with a structured action checklist and templates',
           'Follows up in-app chat to polish projects & cold-outreach messages'
         ]
       },
       4: {
         width: 800,
         icon: '⚡',
-        tag: 'WEEK 1 · INTERVIEW',
+        tag: 'STEP 04 · INTERVIEW',
         title: 'Cracks the OA & interview rounds with confidence',
         bullets: [
           'Walks in prepared for exact company rounds and case questions',
@@ -2524,7 +3009,7 @@
       5: {
         width: 1000,
         icon: '★',
-        tag: 'WEEK 2 · OFFER',
+        tag: 'STEP 05 · OFFER',
         title: 'Secures the internship or locks the right campus',
         bullets: [
           'Turns peer-verified mentorship into a real offer or confident seat choice',
@@ -2535,7 +3020,7 @@
 
     function setClarityCurveStep(step, silent) {
       if (!silent) playClick(480 + step * 60);
-      const d = CLARITY_CURVE_STEPS[step];
+      const d = (CLARITY_CURVE_BY_TRACK[activeClarityTrack]?.steps || CLARITY_CURVE_STEPS)[step];
       if (!d) return;
       const clip = document.getElementById('curve-clip-rect');
       if (clip) clip.setAttribute('width', String(d.width));
@@ -2557,8 +3042,8 @@
         const p1 = btn.querySelectorAll('p')[0];
         const p2 = btn.querySelectorAll('p')[1];
         btn.className = n === step
-          ? 'text-left px-2 py-2 rounded-lg transition bg-[#635BFF]/10'
-          : 'text-left px-2 py-2 rounded-lg transition hover:bg-stone-50';
+          ? 'sprint-node text-left px-3 py-2.5 rounded-xl border border-[#635BFF]/30 transition bg-[#635BFF]/10'
+          : 'sprint-node text-left px-3 py-2.5 rounded-xl border border-stone-200/80 bg-[#FAF9F7] transition hover:bg-white';
         if (n === 5) btn.className += ' col-span-2 sm:col-span-1';
         if (p1) p1.className = n <= step ? 'font-mono text-[11px] font-bold tracking-wider text-[#111111]' : 'font-mono text-[11px] font-bold tracking-wider text-stone-400';
         if (p2) p2.className = n === step ? 'text-xs font-semibold text-[#111111] mt-0.5' : 'text-xs font-medium text-stone-500 mt-0.5';
@@ -2871,16 +3356,12 @@
     }
 
     function openRoleAuthModal() {
-      const m = document.getElementById('role-auth-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      openModalAnimated('role-auth-modal');
       if (window.lucide) lucide.createIcons();
     }
 
     function closeRoleAuthModal() {
-      const m = document.getElementById('role-auth-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      closeModalAnimated('role-auth-modal');
     }
 
     function updateNavAuthUI() {
@@ -3326,12 +3807,22 @@ Key Action Items:
       box.innerHTML = `
         <div class="p-3.5 rounded-2xl bg-[#111111] border border-[#8B72E8]/35">
           <p class="text-[10px] uppercase tracking-[0.2em] text-[#F5B8E6]">Sarvam AI Synthesis · ${b.lang}</p>
-          <h4 class="mt-1 text-sm font-semibold text-white">7-Day Action Plan for ${b.student}</h4>
+          <h4 class="mt-1 text-sm font-semibold text-white">Action Plan for ${b.student}</h4>
           <ol class="mt-3 space-y-2.5 text-xs text-stone-300 list-decimal pl-4">
             <li><strong class="text-white">Portfolio Proof:</strong> Deploy 1 end-to-end project with latency/accuracy benchmarks directly tied to your target role.</li>
             <li><strong class="text-white">Targeted Outreach:</strong> Send 15 concise cold messages to hiring managers &amp; peer interns using the shared Notion template.</li>
             <li><strong class="text-white">Interview Drill:</strong> Complete 20 timed SQL + domain case prompts before Friday's follow-up check-in.</li>
           </ol>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#8B72E8]/12 border border-[#8B72E8]/40 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-mono uppercase tracking-[0.16em] text-[#F5B8E6] font-semibold">✦ Optional Next Step</span>
+            <span class="text-[10px] font-semibold text-[#10B981]">₹149 call credited</span>
+          </div>
+          <p class="text-xs text-white font-medium">Want ${b.mentorName || 'your mentor'} to guide you all the way to the offer or exam goal?</p>
+          <button type="button" onclick="optInSprintFromSessionRoom()" class="mag-btn w-full py-2 rounded-full bg-[#8B72E8] text-white text-[11px] font-semibold hover:bg-[#F2F1EF] hover:text-[#111111] transition">
+            Opt into Optional Goal Sprint (₹250 Upgrade) →
+          </button>
         </div>
         <div class="p-3 rounded-2xl bg-[#111111] border border-stone-800 text-[11px] text-stone-400">
           Auto-saved to ${b.student}'s MeritBridge inbox with full transcript highlights.
@@ -3470,8 +3961,170 @@ Key Action Items:
           });
         }
       }
+      renderStudentSprintTracker();
+      updateMentorSprintNetPreview();
+      initMotionEffects();
       if (window.lucide) lucide.createIcons();
     });
+
+    /* === STUDENT PORTAL LIVE GOAL SPRINT TRACKER === */
+    function setStudentSprintTab(track) {
+      playClick(540);
+      activeStudentSprintTab = track;
+      const b1 = document.getElementById('stu-sprint-tab-p1');
+      const b2 = document.getElementById('stu-sprint-tab-p2');
+      if (b1) b1.className = track === 'phase1'
+        ? 'spring-pill flex-1 py-1.5 rounded-full text-[11px] font-semibold bg-white text-[#111111] shadow-sm'
+        : 'spring-pill flex-1 py-1.5 rounded-full text-[11px] font-medium text-stone-500 hover:text-[#111111]';
+      if (b2) b2.className = track === 'phase2'
+        ? 'spring-pill flex-1 py-1.5 rounded-full text-[11px] font-semibold bg-white text-[#111111] shadow-sm'
+        : 'spring-pill flex-1 py-1.5 rounded-full text-[11px] font-medium text-stone-500 hover:text-[#111111]';
+      renderStudentSprintTracker();
+    }
+
+    function toggleStudentMilestone(idx) {
+      playClick(700);
+      const sp = STUDENT_SPRINTS[activeStudentSprintTab];
+      if (!sp || !sp.milestones[idx]) return;
+      sp.milestones[idx].done = !sp.milestones[idx].done;
+      renderStudentSprintTracker(idx);
+    }
+
+    function renderStudentSprintTracker(popIdx) {
+      const sp = STUDENT_SPRINTS[activeStudentSprintTab];
+      const grid = document.getElementById('stu-sprint-grid');
+      if (!sp || !grid) return;
+      const doneCount = sp.milestones.filter(m => m.done).length;
+      const pct = Math.round((doneCount / sp.milestones.length) * 100);
+      const titleEl = document.getElementById('stu-sprint-title');
+      const mentorEl = document.getElementById('stu-sprint-mentor');
+      const pctEl = document.getElementById('stu-sprint-pct');
+      const barEl = document.getElementById('stu-sprint-bar');
+      const appEl = document.getElementById('stu-sprint-approach');
+      if (titleEl) titleEl.textContent = sp.title;
+      if (mentorEl) mentorEl.textContent = `Guided by ${sp.mentor}`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (appEl) appEl.textContent = sp.approach;
+
+      grid.innerHTML = sp.milestones.map((m, i) => `
+        <button type="button" onclick="toggleStudentMilestone(${i})" class="sprint-node text-left px-3 py-2.5 rounded-xl border ${
+          i === 4 ? 'col-span-2' : ''
+        } ${
+          m.done
+            ? 'bg-[#635BFF]/10 border-[#635BFF]/30 text-[#111111]'
+            : 'bg-[#FAF9F7] border-stone-200/90 text-stone-500 hover:bg-white'
+        } ${popIdx === i ? 'milestone-pop' : ''}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-bold tracking-wider ${m.done ? 'text-[#111111]' : 'text-stone-400'}">${m.time}</span>
+            <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${m.done ? 'bg-[#10B981] text-white' : 'border border-stone-300 text-transparent'}">✓</span>
+          </div>
+          <p class="text-xs font-semibold mt-0.5 ${m.done ? 'text-[#111111]' : 'text-stone-600'}">${m.label}</p>
+        </button>
+      `).join('');
+    }
+
+    function optInSprintFromSessionRoom() {
+      playClick(760);
+      leaveSessionRoom();
+      openProfileModal('p1-1', 'sprint');
+      showToast('Opened Optional Goal Sprint — your first call credit applies at checkout!');
+    }
+
+    /* === MENTOR STUDIO OPTIONAL GOAL SPRINT BUILDER === */
+    function toggleMentorSprintOffer() {
+      playClick(600);
+      mentorSprintConfig.enabled = !mentorSprintConfig.enabled;
+      const btn = document.getElementById('md-sprint-toggle');
+      const dot = document.getElementById('md-sprint-dot');
+      const st = document.getElementById('md-sprint-status');
+      const cfg = document.getElementById('md-sprint-config');
+      if (btn) btn.className = mentorSprintConfig.enabled
+        ? 'spring-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#10B981]/12 border border-[#10B981]/35 text-[11px] font-semibold text-[#065F46]'
+        : 'spring-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F7] border border-black/10 text-[11px] font-semibold text-stone-500';
+      if (dot) dot.className = mentorSprintConfig.enabled ? 'w-2 h-2 rounded-full bg-[#10B981]' : 'w-2 h-2 rounded-full bg-stone-400';
+      if (st) st.textContent = mentorSprintConfig.enabled ? 'Enabled' : 'Off';
+      if (cfg) cfg.classList.toggle('opacity-50', !mentorSprintConfig.enabled);
+      const p1 = PROFILES.phase1.find(p => p.id === 'p1-1');
+      if (p1) p1.sprintEnabled = mentorSprintConfig.enabled;
+      renderS2LiveGrid();
+    }
+
+    function setMentorSprintTrack(track) {
+      playClick(540);
+      mentorSprintConfig.track = track;
+      const b1 = document.getElementById('md-tpl-interview');
+      const b2 = document.getElementById('md-tpl-exam');
+      if (b1) b1.className = track === 'phase1'
+        ? 'spring-pill py-1.5 rounded-full text-[11px] font-semibold bg-white text-[#111111] shadow-sm'
+        : 'spring-pill py-1.5 rounded-full text-[11px] font-medium text-stone-500 hover:text-[#111111]';
+      if (b2) b2.className = track === 'phase2'
+        ? 'spring-pill py-1.5 rounded-full text-[11px] font-semibold bg-white text-[#111111] shadow-sm'
+        : 'spring-pill py-1.5 rounded-full text-[11px] font-medium text-stone-500 hover:text-[#111111]';
+      const titleInput = document.getElementById('md-sprint-title-input');
+      if (titleInput) {
+        titleInput.value = track === 'phase1'
+          ? 'Crack Data Science Internships'
+          : 'Crack JEE / EAPCET Under 5K Rank';
+      }
+      updateMentorSprintNetPreview();
+    }
+
+    function updateMentorSprintNetPreview() {
+      const priceEl = document.getElementById('md-sprint-price-input');
+      const netEl = document.getElementById('md-sprint-net-preview');
+      const price = Math.max(199, parseInt(priceEl?.value || '399', 10) || 399);
+      if (netEl) netEl.textContent = `₹${Math.round(price * 0.65)} Net`;
+    }
+
+    function saveMentorSprintConfig() {
+      playClick(740);
+      mentorSprintConfig.title = (document.getElementById('md-sprint-title-input')?.value || mentorSprintConfig.title).trim();
+      mentorSprintConfig.calls = parseInt(document.getElementById('md-sprint-calls-input')?.value || '2', 10) || 2;
+      mentorSprintConfig.price = Math.max(199, parseInt(document.getElementById('md-sprint-price-input')?.value || '399', 10) || 399);
+      const p1 = PROFILES.phase1.find(p => p.id === 'p1-1');
+      if (p1) p1.sprintEnabled = mentorSprintConfig.enabled;
+      renderS2LiveGrid();
+      showToast(`Goal Sprint synced live (${mentorSprintConfig.enabled ? '₹' + mentorSprintConfig.price : 'Disabled'})!`);
+    }
+
+    /* === INTERACTIVE 3D TILT, SPECULAR GLARE & MAGNETIC PILL ENGINE === */
+    function initMotionEffects() {
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
+      document.addEventListener('pointermove', (e) => {
+        const card = e.target.closest('.tilt-card');
+        if (card) {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          const rx = (0.5 - py) * 7.5;
+          const ry = (px - 0.5) * 9;
+          card.classList.add('is-tilting');
+          card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+          card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+        }
+        const mag = e.target.closest('.mag-btn');
+        if (mag) {
+          const r = mag.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
+          const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
+          mag.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        }
+      }, { passive: true });
+
+      document.addEventListener('pointerout', (e) => {
+        const card = e.target.closest('.tilt-card');
+        if (card && !card.contains(e.relatedTarget)) {
+          card.classList.remove('is-tilting');
+          card.style.transform = '';
+        }
+        const mag = e.target.closest('.mag-btn');
+        if (mag && !mag.contains(e.relatedTarget)) {
+          mag.style.transform = '';
+        }
+      }, { passive: true });
+    }
   </script>
 </body>
 </html>
