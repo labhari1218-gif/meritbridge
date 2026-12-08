@@ -32,12 +32,18 @@
     @media screen and (max-width: 991px) {
       :root { --size-container-min: 100vw; --size-container-max: 100vw; }
     }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--canvas);
       color: var(--ink);
       overflow-x: clip;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .font-chunky {
       font-family: 'Fraunces', Georgia, serif;
       font-variation-settings: "SOFT" 100, "WONK" 1;
@@ -153,10 +159,10 @@
 <body class="antialiased selection:bg-[#8B72E8] selection:text-white">
 
   <!-- FLOATING JET-BLACK PILL NAVBAR (Template-Matched Signature Header) -->
-  <header class="fixed top-4 inset-x-0 z-50 flex justify-center px-4">
-    <nav class="flex items-center justify-between gap-2 sm:gap-3 px-3 py-2 rounded-full bg-[#111111]/95 backdrop-blur-xl shadow-[0_18px_45px_rgba(17,17,17,0.22)] max-w-3xl w-full">
-      <button type="button" onclick="returnHome()" class="mb-logo-wrap flex items-center gap-2 pl-1 text-sm font-bold tracking-tight text-white hover:text-[#F5B8E6] transition">
-        <svg class="mb-logo-svg w-8 h-8 shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <header class="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-2.5 sm:px-4">
+    <nav class="flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full bg-[#111111]/95 backdrop-blur-xl shadow-[0_18px_45px_rgba(17,17,17,0.22)] max-w-3xl w-full">
+      <button type="button" onclick="returnHome()" class="mb-logo-wrap flex items-center gap-2 pl-0.5 sm:pl-1 text-sm font-bold tracking-tight text-white hover:text-[#F5B8E6] transition shrink-0">
+        <svg class="mb-logo-svg w-7 h-7 sm:w-8 sm:h-8 shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <linearGradient id="mbGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#F5B8E6"/>
@@ -173,22 +179,22 @@
         <span class="hidden sm:inline">MeritBridge</span>
       </button>
 
-      <!-- Scalable Mode Switcher (Clears stale search immediately on switch) -->
-      <div class="flex items-center gap-1 p-1 rounded-full bg-white/10">
-        <button type="button" id="mode-p1" onclick="setHeroMode('phase1')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-white text-[#111111]">
-          Internships &amp; Placements
+      <!-- Scalable Mode Switcher (Mobile-Compact Labels + Full Desktop Labels) -->
+      <div class="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full bg-white/10 shrink-0">
+        <button type="button" id="mode-p1" onclick="setHeroMode('phase1')" class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap transition bg-white text-[#111111]">
+          <span class="sm:hidden">Internships</span><span class="hidden sm:inline">Internships &amp; Placements</span>
         </button>
-        <button type="button" id="mode-p2" onclick="setHeroMode('phase2')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition text-stone-300 hover:text-white flex items-center gap-1.5">
-          <span>College Clarity</span>
-          <span class="hidden sm:inline px-1.5 py-0.5 rounded-full bg-[#8B72E8]/30 text-[9px] text-[#F5B8E6]">Phase 2</span>
+        <button type="button" id="mode-p2" onclick="setHeroMode('phase2')" class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap transition text-stone-300 hover:text-white flex items-center gap-1.5">
+          <span class="sm:hidden">Colleges</span><span class="hidden sm:inline">College Clarity</span>
+          <span class="hidden md:inline px-1.5 py-0.5 rounded-full bg-[#8B72E8]/30 text-[9px] text-[#F5B8E6]">Phase 2</span>
         </button>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <button type="button" id="sfx-toggle" onclick="toggleSfx()" title="Toggle UI Sound Effects" class="p-2 rounded-full text-[#F5B8E6] hover:bg-white/10 transition" aria-label="Toggle UI Sound Effects">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button type="button" id="sfx-toggle" onclick="toggleSfx()" title="Toggle UI Sound Effects" class="p-1.5 sm:p-2 rounded-full text-[#F5B8E6] hover:bg-white/10 transition" aria-label="Toggle UI Sound Effects">
           <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
         </button>
-        <button type="button" id="nav-auth-btn" onclick="handleNavAuthClick()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-[#F5B8E6] text-[#111111] hover:bg-white transition">
+        <button type="button" id="nav-auth-btn" onclick="handleNavAuthClick()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap bg-[#F5B8E6] text-[#111111] hover:bg-white transition">
           <span id="nav-auth-dot" class="hidden w-1.5 h-1.5 rounded-full bg-[#10B981] pulse-dot"></span>
           <span id="nav-auth-label">Sign In</span>
         </button>
@@ -204,7 +210,7 @@
   <!-- ===================================================================== -->
   <div id="home-view">
     <!-- SECTION 1: HERO (Template-Matched Playful Editorial Audio/Mentorship Hub + Drive Cutouts) -->
-    <section id="hero-top" class="relative w-full hero-flower-bg text-[#111111] overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-24">
+    <section id="hero-top" class="relative w-full hero-flower-bg text-[#111111] overflow-hidden pt-24 pb-12 sm:pt-32 sm:pb-24">
       <canvas id="hero-3d-canvas" class="hidden"></canvas>
 
       <div class="container-fluid relative z-10 px-5 sm:px-10">
@@ -223,10 +229,10 @@
           <!-- Floating Drive Asset Right (Phone / Deal) -->
           <img id="stage-asset-right" src="data:image/webp;base64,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" alt="1-on-1 Call" class="drive-cutout hidden md:block absolute -right-8 lg:-right-14 -top-4 w-24 lg:w-28 h-auto object-contain pointer-events-none select-none" />
 
-          <h1 id="hero-headline" class="font-chunky text-[2.4rem] sm:text-6xl md:text-[72px] font-black tracking-tight leading-[1.06] text-[#111111]">
+          <h1 id="hero-headline" class="font-chunky text-[2rem] sm:text-6xl md:text-[72px] font-black tracking-tight leading-[1.08] text-[#111111]">
             <span class="block">Talk to Peers</span>
             <span class="block text-[#8B72E8]">Who Cracked It —</span>
-            <span class="inline-block mt-2 px-5 sm:px-8 py-1.5 sm:py-2 rounded-2xl sm:rounded-[26px] bg-[#111111] text-white shadow-[0_18px_40px_rgba(17,17,17,0.18)]">
+            <span class="inline-block mt-2 px-4 sm:px-8 py-1.5 sm:py-2 rounded-2xl sm:rounded-[26px] bg-[#111111] text-white whitespace-nowrap shadow-[0_18px_40px_rgba(17,17,17,0.18)]">
               Clarity on the <span class="text-outline-white">Go</span>
             </span>
           </h1>
@@ -244,7 +250,7 @@
                   id="hero-search-input"
                   type="text"
                   placeholder="Search role, company, exam, or language..."
-                  class="w-full bg-transparent text-sm text-[#111111] placeholder:text-stone-400 focus:outline-none"
+                  class="w-full bg-transparent text-base sm:text-sm text-[#111111] placeholder:text-stone-400 focus:outline-none"
                 />
               </div>
               <button type="submit" class="px-6 py-2.5 rounded-xl sm:rounded-full bg-[#8B72E8] text-white text-xs sm:text-sm font-semibold hover:bg-[#7458E0] shadow-md transition shrink-0">
@@ -293,7 +299,7 @@
     </section>
 
     <!-- SECTION 2 (SEESAW / FRAMER EDITORIAL INTERACTIVE INDEX — 100% DYNAMIC) -->
-    <section id="section-2" class="relative z-10 bg-white text-[#111111] rounded-t-[40px] sm:rounded-t-[52px] shadow-[0_-20px_60px_rgba(17,17,17,0.06)] overflow-hidden">
+    <section id="section-2" class="relative z-10 bg-white text-[#111111] rounded-t-[30px] sm:rounded-t-[52px] shadow-[0_-20px_60px_rgba(17,17,17,0.06)] overflow-hidden">
       <!-- Subtle Monochrome Ticker Strip -->
       <div class="border-b border-stone-100 py-5 overflow-hidden bg-white">
         <div class="container-fluid px-5 sm:px-10 mb-2">
@@ -305,7 +311,7 @@
       </div>
 
       <!-- Open-Universe Pan-India Discovery Engine (Template-Matched Sticker Headline + White Sheet) -->
-      <div class="container-fluid py-20 sm:py-28 px-6 sm:px-12">
+      <div class="container-fluid py-14 sm:py-28 px-4 sm:px-12">
         <!-- Editorial Open-Universe Header + Command Omnibar -->
         <div class="max-w-3xl mx-auto text-center">
           <p id="s2-kicker" class="text-[11px] uppercase tracking-[0.24em] text-stone-500 font-medium">Open Pan-India Network</p>
@@ -326,7 +332,7 @@
                   type="text"
                   oninput="onS2QuickFilter(this.value)"
                   placeholder="Try 'Production Engineer in Hindi' or 'GenAI at Google'..."
-                  class="w-full bg-transparent text-sm text-[#111111] placeholder:text-stone-400 focus:outline-none"
+                  class="w-full bg-transparent text-base sm:text-sm text-[#111111] placeholder:text-stone-400 focus:outline-none"
                 />
               </div>
               <button type="submit" class="px-6 py-2.5 rounded-xl sm:rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-stone-800 transition shrink-0">
@@ -345,7 +351,7 @@
         <!-- Live Language Filter Bar + Live Verified Peers Sample Grid -->
         <div class="mt-14 pt-8 border-t border-stone-200/90">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 w-full sm:w-auto">
               <span class="text-[10px] uppercase tracking-[0.18em] text-stone-400 font-semibold shrink-0 mr-1">Speak in:</span>
               <div id="s2-lang-bar" class="flex items-center gap-1.5"></div>
             </div>
@@ -373,10 +379,10 @@
     </section>
 
     <!-- SECTION 3: HOW IT WORKS (Framer 3D / Land-book Sticky WebGL Scrollytelling + Generous Whitespace) -->
-    <section id="section-3" class="relative bg-[#111111] text-white py-36 sm:py-44 px-6 sm:px-12 border-t border-stone-900">
+    <section id="section-3" class="relative bg-[#111111] text-white py-16 sm:py-40 px-4 sm:px-12 border-t border-stone-900">
       <div class="container-fluid">
         <!-- Airy Editorial Header -->
-        <div class="max-w-2xl mb-24 sm:mb-32">
+        <div class="max-w-2xl mb-12 sm:mb-28">
           <p class="text-[11px] uppercase tracking-[0.26em] text-[#F5B8E6]">How It Works</p>
           <h2 class="mt-4 text-4xl sm:text-6xl font-semibold tracking-tight text-white leading-[1.06]">
             From Doubt to <span class="font-editorial italic font-normal text-[#F5B8E6]">Action Plan.</span>
@@ -494,7 +500,7 @@
     </section>
 
     <!-- SECTION 4: TRUST, PRIVACY & SPLIT EDITORIAL FAQ (Warm Alabaster Seesaw/Aiora Contrast) -->
-    <section id="section-4" class="bg-[#F2F1EF] text-[#111111] border-t border-stone-200 py-32 sm:py-40 px-6 sm:px-12">
+    <section id="section-4" class="bg-[#F2F1EF] text-[#111111] border-t border-stone-200 py-16 sm:py-36 px-4 sm:px-12">
       <div class="container-fluid">
         <!-- Part A: 3 Minimalist Architectural Trust Columns -->
         <div class="pb-20 border-b border-stone-300/80">
@@ -560,7 +566,7 @@
     <!-- ARCHITECTURAL DARK OBSIDIAN CLOSING FOOTER (Aveniq + Seesaw Style) -->
     <footer class="relative bg-[#111111] text-white border-t border-stone-900 overflow-hidden">
       <div class="champagne-spotlight absolute inset-0 pointer-events-none opacity-60"></div>
-      <div class="container-fluid relative z-10 px-6 sm:px-12 pt-24 pb-12">
+      <div class="container-fluid relative z-10 px-4 sm:px-12 pt-14 pb-10 sm:pt-24 sm:pb-12">
         <!-- Minimal Editorial Closing CTA -->
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-16 border-b border-stone-900">
           <div>
@@ -669,7 +675,7 @@
       </div>
 
       <!-- 4-Card Specular KPI Bento Strip -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6 sm:mt-8">
         <div class="rounded-2xl bg-[#16161A] border border-stone-800/90 p-5 specular-card">
           <p class="text-[10px] uppercase tracking-[0.2em] text-stone-400">Net Earnings (65% Share)</p>
           <p id="md-kpi-earnings" class="mt-2 font-editorial text-4xl text-[#F5B8E6]">₹2,462</p>
@@ -835,10 +841,10 @@
               </span>
             </div>
 
-            <!-- Dual Participant Tiles -->
-            <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+            <!-- Dual Participant Tiles (Side-by-Side Even on Mobile!) -->
+            <div class="relative z-10 grid grid-cols-2 gap-2.5 sm:gap-4 my-4 sm:my-6">
               <!-- Mentor Tile -->
-              <div class="rounded-2xl bg-[#111111] border border-[#8B72E8]/35 p-5 flex flex-col justify-between min-h-[210px]">
+              <div class="rounded-2xl bg-[#111111] border border-[#8B72E8]/35 p-3 sm:p-5 flex flex-col justify-between min-h-[155px] sm:min-h-[210px]">
                 <div class="flex items-center justify-between">
                   <span class="text-[10px] uppercase tracking-[0.18em] text-[#F5B8E6]">Mentor (You)</span>
                   <span id="sr-mic-status" class="text-[10px] text-[#10B981]">Mic Live</span>
@@ -859,7 +865,7 @@
               </div>
 
               <!-- Student Tile -->
-              <div class="rounded-2xl bg-[#111111] border border-stone-800 p-5 flex flex-col justify-between min-h-[210px]">
+              <div class="rounded-2xl bg-[#111111] border border-stone-800 p-3 sm:p-5 flex flex-col justify-between min-h-[155px] sm:min-h-[210px]">
                 <div class="flex items-center justify-between">
                   <span class="text-[10px] uppercase tracking-[0.18em] text-stone-400">Mentee</span>
                   <span class="text-[10px] text-[#10B981]">Connected · HD Audio</span>
@@ -1018,14 +1024,14 @@
   </div>
 
   <!-- MENTOR PROFILE MODAL: 60s VIDEO POPUP + FLEXIBLE 20/40/60m BOOKING -->
-  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="w-full max-w-3xl rounded-2xl bg-[#16161A] border border-stone-800 text-white shadow-2xl overflow-hidden relative my-auto">
-      <button type="button" onclick="closeProfileModal()" class="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/60 hover:bg-black text-stone-300">
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-3xl rounded-2xl bg-[#16161A] border border-stone-800 text-white shadow-2xl overflow-hidden relative my-4 sm:my-auto">
+      <button type="button" onclick="closeProfileModal()" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 p-2 rounded-full bg-black/70 hover:bg-black text-stone-200" aria-label="Close booking modal">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
 
       <div class="grid grid-cols-1 md:grid-cols-12">
-        <div class="md:col-span-5 relative bg-black min-h-[340px] flex items-end">
+        <div class="md:col-span-5 relative bg-black min-h-[190px] sm:min-h-[340px] flex items-end">
           <img id="pm-video-poster" src="" alt="60s Mentor Intro" class="absolute inset-0 w-full h-full object-cover opacity-85" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-black/30"></div>
           <button type="button" onclick="playClick(); showToast('Playing 60-second mentor intro reel')" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-[#F2F1EF]/90 text-[#111111] flex items-center justify-center shadow-2xl hover:scale-105 transition">
@@ -1051,7 +1057,7 @@
                   <p id="pm-sub" class="text-[11px] text-stone-400"></p>
                 </div>
               </div>
-              <div id="pm-stepper" class="hidden sm:flex items-center gap-1.5 text-[10px] font-mono text-stone-500">
+              <div id="pm-stepper" class="flex items-center gap-1.5 text-[10px] font-mono text-stone-500 mt-2 sm:mt-0">
                 <span id="pm-ind-1" class="text-[#F5B8E6] font-semibold">01 Slot</span>
                 <span>/</span>
                 <span id="pm-ind-2">02 Brief</span>
@@ -1404,7 +1410,7 @@
     const MODE_DATA = {
       phase1: {
         eyebrow: 'Verified Peer Mentors Online',
-        headline: '<span class="block">Talk to Peers</span><span class="block text-[#8B72E8]">Who Cracked It —</span><span class="inline-block mt-2 px-5 sm:px-8 py-1.5 sm:py-2 rounded-2xl sm:rounded-[26px] bg-[#111111] text-white shadow-[0_18px_40px_rgba(17,17,17,0.18)]">Clarity on the <span class="text-outline-white">Go</span></span>',
+        headline: '<span class="block">Talk to Peers</span><span class="block text-[#8B72E8]">Who Cracked It —</span><span class="inline-block mt-2 px-4 sm:px-8 py-1.5 sm:py-2 rounded-2xl sm:rounded-[26px] bg-[#111111] text-white whitespace-nowrap shadow-[0_18px_40px_rgba(17,17,17,0.18)]">Clarity on the <span class="text-outline-white">Go</span></span>',
         subtitle: 'Private 1-on-1 calls & chats with verified students across India — plus an AI action plan.',
         placeholder: 'Search role, company, or language (ML Engineer, Production, Flipkart, Telugu)...',
         tags: ['Data Science', 'ML Engineer', 'Backend SDE', 'Production Engg'],
@@ -1431,7 +1437,7 @@
       },
       phase2: {
         eyebrow: 'College Clarity • Verified Campus Seniors',
-        headline: '<span class="block">Choose Your Campus</span><span class="block text-[#8B72E8]">Without Confusion —</span><span class="inline-block mt-2 px-5 sm:px-8 py-1.5 sm:py-2 rounded-2xl sm:rounded-[26px] bg-[#111111] text-white shadow-[0_18px_40px_rgba(17,17,17,0.18)]">Real Seniors <span class="text-outline-white">Live</span></span>',
+        headline: '<span class="block">Choose Your Campus</span><span class="block text-[#8B72E8]">Without Confusion —</span><span class="inline-block mt-2 px-4 sm:px-8 py-1.5 sm:py-2 rounded-2xl sm:rounded-[26px] bg-[#111111] text-white whitespace-nowrap shadow-[0_18px_40px_rgba(17,17,17,0.18)]">Real Seniors <span class="text-outline-white">Live</span></span>',
         subtitle: 'Talk 1-on-1 with campus seniors across every Indian state exam — filter by General Rank, College, Branch, Year & Language.',
         placeholder: 'Search exam, college, state, or language (KCET, MHT-CET, AP EAPCET, NITW)...',
         tags: ['JEE Main', 'AP EAPCET', 'KCET', 'MHT-CET'],
@@ -1726,11 +1732,11 @@
 
 
       document.getElementById('mode-p1').className = mode === 'phase1'
-        ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-white text-[#111111]'
-        : 'px-3.5 py-1.5 rounded-full text-xs font-medium transition text-stone-400 hover:text-white';
+        ? 'px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap transition bg-white text-[#111111]'
+        : 'px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap transition text-stone-300 hover:text-white';
       document.getElementById('mode-p2').className = mode === 'phase2'
-        ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-white text-[#111111] flex items-center gap-1.5'
-        : 'px-3.5 py-1.5 rounded-full text-xs font-medium transition text-stone-400 hover:text-white flex items-center gap-1.5';
+        ? 'px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap transition bg-white text-[#111111] flex items-center gap-1.5'
+        : 'px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium whitespace-nowrap transition text-stone-300 hover:text-white flex items-center gap-1.5';
 
       document.getElementById('hero-quick-tags').innerHTML = d.tags.map(t => `
         <button type="button" onclick="openResultsPage('${t}')" class="px-3.5 py-1 rounded-full bg-white border border-stone-200 hover:border-[#8B72E8] text-xs font-medium text-stone-700 hover:text-[#8B72E8] shadow-sm transition">${t}</button>
